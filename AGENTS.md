@@ -20,5 +20,6 @@ the three hard conventions and the leakage rules. A change to `data.py`, `featur
 
 ### Data policy
 
-`dataset_risk/` is read-only. The course data is desensitised but must not be redistributed:
-the CSVs are git-ignored, and no figure or report may contain raw personal fields.
+`dataset_risk/` is read-only. The course data is desensitised but still course-internal: the
+CSVs are committed to this repository, yet must not be redistributed outside the course. No
+figure or report may contain raw personal fields.

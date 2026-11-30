@@ -1,6 +1,7 @@
 # 统一换行符，避免 Windows / macOS 组员之间产生整文件 diff
 * text=auto eol=lf
 
-# 图片与 PDF 按二进制处理
+# 数据与图片按字节原样保存：CSV 一旦被转换换行符，SHA-256 校验和就对不上了
+*.csv -text
 *.png binary
 *.pdf binary

@@ -10,7 +10,7 @@
 
 | 目录 / 文件 | 放什么 | 不放什么 |
 | --- | --- | --- |
-| `dataset_risk/` | 课程原始 CSV、`description.txt`、`var_info.csv`、说明与校验和 | 派生特征、模型文件、改过的数据 |
+| `dataset_risk/` | 课程原始 CSV（约 104 MB，随仓库提交）、`description.txt`、`var_info.csv`、说明与校验和 | 派生特征、模型文件、改过的数据 |
 | `docs/` | 文档（索引见 [docs/README.md](docs/README.md)） | 代码、数据 |
 | `docs/analysis/` | 每个候选模型一篇实验记录（写法见 [该目录 README](docs/analysis/README.md)） | 还没定就先建空文件 |
 | `docs/agents/` | issue tracker、triage、domain 约定 | — |
