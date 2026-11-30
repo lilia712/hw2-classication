@@ -1,0 +1,38 @@
+# 四人分工
+
+本组 4 人：0 号兼任 4 号，因此仍是四人。**模型相关的格子现在都是待定**，等
+[模型层决策](model-selection.md) 定下来再填。
+
+| 角色 | 负责目录 / 文件 | 交付物 | 验收 |
+| --- | --- | --- | --- |
+| **0 号**：仓库维护 + 整合 | `README.md`、`docs/`、`requirements.txt`、`src/classification/{experiment,reporting,runner}.py`、`src/tests/`、`experiments/final/` | 公共件、测试、最终评估、报告统稿 | 测试能跑；`final` 产出测试集指标；报告里每个数字都能在 `outputs/` 找到 |
+| **1 号**：数据与特征 | `src/classification/{data,features}.py`、`experiments/data/`、`docs/analysis/data.md`、`dataset_risk/README.md` | 数据审计、固定划分、特征接口、数据说明 | `outputs/data/audit.json` 可复现；新特征能说清是行内统计或在 Pipeline 内拟合 |
+| **2 号**：模型候选一 | `experiments/<算法目录>/`、`docs/analysis/<算法>.md` | 一个候选的 baseline 与优化版 | 两条变体 `metrics.json` 齐全；算法已登记；分析篇四节齐全 |
+| **3 号**：模型候选二 | 同上（另一个家族） | 另一个候选的 baseline 与优化版 | 同上，且与 2 号的家族不同 |
+| **4 号**（0 号兼）：拓展 | `experiments/robustness/`、`docs/analysis/` 中的拓展篇 | 至少一个拓展方向的结论 | 有数字、有结论、能说明为什么 |
+
+## 里程碑
+
+| 节点 | 内容 | 谁 |
+| --- | --- | --- |
+| M1 | 数据与划分冻结（已完成） | 1 号 |
+| M2 | 模型层定稿：两个家族、两个算法、拓展方向（填 `model-selection.md` 第 3 节） | 全员 |
+| M3 | 两个候选各出 baseline 与优化版 | 2、3 号 |
+| M4 | 拓展结论 + 参数冻结 | 4 号、0 号 |
+| M5 | `final` 跑一次 + 报告与 PPT | 0 号 |
+
+## 协作规则
+
+1. 任务用 GitHub Issues 认领，标题写"角色 + 动作 + 对象"；完成后把命令与指标写进 issue。
+2. 换算法只要在 `model-selection.md` 记一行；**换主方向**才需要全组同意。
+3. 公共模块改动前先在 issue 说明影响，改完跑一遍别人的候选。
+4. `outputs/` 里的数字只能由命令生成，不许手改；数字对不上就重跑。
+5. `final` 只由 0 号在参数冻结后跑一次。
+
+## 报告里的分工写法
+
+> 本组共 4 人。A 负责仓库维护与最终整合（目录与接口、公共评估与产物工具、单元测试、最终测试、报告统稿）；
+> B 负责数据与特征（三表审计、划分、聚合特征、防泄漏校验）；C 与 D 各负责一个模型候选（算法选定、训练调参、
+> 结果分析）；拓展方向由 A 兼。四人共同完成结果讨论与报告撰写。
+
+把 A/B/C/D 换成姓名学号；算法定稿后把"一个模型候选"补成具体算法名。

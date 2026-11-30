@@ -1,0 +1,44 @@
+{
+  "name": "logistic-optimized",
+  "variant": "optimized",
+  "stage": "validation",
+  "fit_parts": [
+    "train"
+  ],
+  "split_seed": 42,
+  "threshold": 0.5,
+  "metrics": {
+    "threshold": 0.5,
+    "accuracy": 0.6871111111111111,
+    "precision": 0.1348238482384824,
+    "recall": 0.603030303030303,
+    "f1": 0.2203765227021041,
+    "roc_auc": 0.6997972531066056,
+    "tn": 2893,
+    "fp": 1277,
+    "fn": 131,
+    "tp": 199,
+    "n_rows": 4500,
+    "n_positive": 330,
+    "predicted_positive_rate": 0.328
+  },
+  "data": {
+    "route": "logistic",
+    "model": "LogisticRegression",
+    "parameters": {
+      "C": 0.3,
+      "class_weight": "balanced"
+    },
+    "events": [
+      "log",
+      "update"
+    ],
+    "design_columns": 258,
+    "sources": {
+      "master": "dataset_risk\\Master_Training_Set.csv",
+      "var_info": "dataset_risk\\var_info.csv",
+      "log": "dataset_risk\\LogInfo_Training_Set.csv",
+      "update": "dataset_risk\\Userupdate_Info_Training_Set.csv"
+    }
+  }
+}

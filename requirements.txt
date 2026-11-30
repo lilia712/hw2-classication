@@ -1,0 +1,15 @@
+# 实测环境：Windows / Python 3.11.9 / numpy 2.2.6
+# 安装：python -m pip install -r requirements.txt
+numpy==2.2.6
+pandas==2.3.2
+scipy==1.17.1
+scikit-learn==1.9.1
+matplotlib==3.10.0
+
+# ---- 可选：提升树路线（experiments/boosting）----
+# 不想安装时，可复用期中大作业的离线 wheels（已验证 py3.11 可 import 并 fit）：
+#   $env:PYTHONPATH = "src;<pylibs>"
+# 其中 <pylibs> 指存放 lightgbm/xgboost/catboost wheels 的目录（路径按本机填写，勿写进文档）
+# lightgbm==4.7.0
+# xgboost==3.2.0
+# catboost==1.2.10

@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# 课程数据不入库（约 104 MB，且不宜公开分发）；恢复方法与校验和见 dataset_risk/README.md
+dataset_risk/*.csv
+
+# 3 万条无标签借据的打分文件，可由 final.run --holdout 重新生成
+outputs/final/holdout_scores.csv

@@ -1,0 +1,192 @@
+{
+  "environment": {
+    "python": "3.11.9",
+    "numpy": "2.2.6",
+    "pandas": "2.3.2",
+    "scikit_learn": "1.9.1",
+    "matplotlib": "3.10.0"
+  },
+  "sources": {
+    "files": {
+      "master": {
+        "path": "dataset_risk\\Master_Training_Set.csv",
+        "sha256": "259ac0a2e2d405dc27f677d9760082ef4c2fc0be2d40ee00aeba1d07b16c1107"
+      },
+      "var_info": {
+        "path": "dataset_risk\\var_info.csv",
+        "sha256": "26f500a8e2d276fcfda7e9bc3d3974a1f3b98622690b729d3184c128ef259444"
+      },
+      "log": {
+        "path": "dataset_risk\\LogInfo_Training_Set.csv",
+        "sha256": "3c361829e1f584ab8b35eacf30f7db4aec161d3eb2b3bb8fb1667427bd453db4"
+      },
+      "update": {
+        "path": "dataset_risk\\Userupdate_Info_Training_Set.csv",
+        "sha256": "b86a291291b67f4be50c1030c0fa7e9f053f530293f8900687b45b6887c5a28c"
+      }
+    },
+    "encoding": "gbk",
+    "description": "course data: one row per loan listing; target = 1 means default"
+  },
+  "tables": {
+    "master_training": {
+      "rows": 30000,
+      "feature_columns": 226,
+      "id_unique": true
+    },
+    "events": {
+      "log": {
+        "file": "LogInfo_Training_Set.csv",
+        "rows": 580551,
+        "listings": 28987,
+        "events_per_listing_mean": 20.027978059129953,
+        "events_per_listing_p95": 50.0,
+        "events_per_listing_max": 1957,
+        "columns": [
+          "Idx",
+          "ListingInfo1",
+          "LogInfo1",
+          "LogInfo2",
+          "LogInfo3"
+        ]
+      },
+      "update": {
+        "file": "Userupdate_Info_Training_Set.csv",
+        "rows": 372463,
+        "listings": 29995,
+        "events_per_listing_mean": 12.41750291715286,
+        "events_per_listing_p95": 20.0,
+        "events_per_listing_max": 89,
+        "columns": [
+          "Idx",
+          "ListingInfo1",
+          "UserupdateInfo1",
+          "UserupdateInfo2"
+        ]
+      }
+    }
+  },
+  "target": {
+    "n_good": 27802,
+    "n_default": 2198,
+    "positive_rate": 0.07326666666666666,
+    "imbalance_ratio": 12.64877161055505
+  },
+  "columns": {
+    "n_numerical": 220,
+    "n_categorical": 37,
+    "dates": [
+      "ListingInfo"
+    ],
+    "undeclared": [
+      "log_events",
+      "log_codes",
+      "log_categories",
+      "log_days",
+      "log_span",
+      "log_last",
+      "log_first",
+      "log_days_per_event",
+      "log_events_per_day",
+      "log_weekend_share",
+      "log_gap_mean",
+      "log_gap_std",
+      "log_gap_max",
+      "log_n_7d",
+      "log_share_7d",
+      "log_n_30d",
+      "log_share_30d",
+      "log_n_90d",
+      "log_share_90d",
+      "log_n_180d",
+      "log_share_180d",
+      "log_n_365d",
+      "log_share_365d",
+      "log_recent_ratio",
+      "uu_events",
+      "uu_fields",
+      "uu_days",
+      "uu_span",
+      "uu_last",
+      "uu_first",
+      "uu_n_7d",
+      "uu_n_30d"
+    ],
+    "declared_vs_parsed_mismatches": [
+      {
+        "column": "ListingInfo",
+        "declared": "Numerical",
+        "parsed": "date"
+      }
+    ]
+  },
+  "design_matrix": {
+    "rows": 30000,
+    "columns": 258,
+    "columns_with_missing": 75,
+    "rows_with_missing": 29756,
+    "min_category_frequency": 50
+  },
+  "missings": {
+    "top": {
+      "WeblogInfo_1": 0.9676666666666667,
+      "WeblogInfo_3": 0.9676666666666667,
+      "UserInfo_11": 0.6303,
+      "UserInfo_13": 0.6303,
+      "UserInfo_12": 0.6303,
+      "WeblogInfo_20": 0.2683333333333333,
+      "WeblogInfo_21": 0.10246666666666666,
+      "WeblogInfo_19": 0.09876666666666667,
+      "WeblogInfo_2": 0.055266666666666665,
+      "WeblogInfo_4": 0.05503333333333333
+    },
+    "columns_above_50_percent": [
+      "WeblogInfo_1",
+      "WeblogInfo_3",
+      "UserInfo_11",
+      "UserInfo_12",
+      "UserInfo_13"
+    ]
+  },
+  "split": {
+    "seed": 42,
+    "parts": {
+      "train": {
+        "n_rows": 21000,
+        "n_positive": 1538,
+        "positive_rate": 0.07323809523809524
+      },
+      "validation": {
+        "n_rows": 4500,
+        "n_positive": 330,
+        "positive_rate": 0.07333333333333333
+      },
+      "test": {
+        "n_rows": 4500,
+        "n_positive": 330,
+        "positive_rate": 0.07333333333333333
+      }
+    },
+    "val_fraction": 0.15,
+    "test_fraction": 0.15
+  },
+  "holdout_check": {
+    "master_test": {
+      "rows": 30000,
+      "distinct_ids": 30000,
+      "shared_ids_with_training": 0,
+      "duplicate_ids": 0
+    },
+    "loginfo_test": {
+      "rows": 579991,
+      "distinct_ids": 29024,
+      "shared_ids_with_training": 0
+    },
+    "userupdate_test": {
+      "rows": 371716,
+      "distinct_ids": 29998,
+      "shared_ids_with_training": 0
+    }
+  },
+  "training_rows_field": "see split.csv (row is 1-based in Master_Training_Set.csv)"
+}

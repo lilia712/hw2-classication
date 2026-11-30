@@ -1,0 +1,37 @@
+{
+  "stage": "validation",
+  "rows": [
+    {
+      "name": "logistic-baseline",
+      "threshold": 0.5,
+      "accuracy": 0.9233333333333333,
+      "precision": 0.3170731707317073,
+      "recall": 0.03939393939393939,
+      "f1": 0.07008086253369272,
+      "roc_auc": 0.7005755395683454,
+      "tn": 4142,
+      "fp": 28,
+      "fn": 317,
+      "tp": 13,
+      "n_rows": 4500,
+      "n_positive": 330,
+      "predicted_positive_rate": 0.009111111111111111
+    },
+    {
+      "name": "logistic-optimized",
+      "threshold": 0.5,
+      "accuracy": 0.6871111111111111,
+      "precision": 0.1348238482384824,
+      "recall": 0.603030303030303,
+      "f1": 0.2203765227021041,
+      "roc_auc": 0.6997972531066056,
+      "tn": 2893,
+      "fp": 1277,
+      "fn": 131,
+      "tp": 199,
+      "n_rows": 4500,
+      "n_positive": 330,
+      "predicted_positive_rate": 0.328
+    }
+  ]
+}
