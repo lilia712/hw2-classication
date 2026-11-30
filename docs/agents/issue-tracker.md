@@ -1,8 +1,8 @@
 # Issue tracker: GitHub
 
-Specs and implementation tasks for this repository live in GitHub Issues. Create the
-repository first (`gh repo create`), then replace `YOUR_ORG/Classification` below with its
-real `nameWithOwner`. Use the `gh` CLI from the repository root.
+Specs and implementation tasks for this repository live in GitHub Issues at
+`lilia712/hw2-classication`. Use the `gh` CLI from the repository root (先 `gh auth login`，
+本机 git 凭据可推送，但 `gh` 需要单独登录才能建 issue)。
 
 ## Conventions
 
