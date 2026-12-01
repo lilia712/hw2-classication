@@ -61,6 +61,7 @@
 $env:PYTHONPATH = 'src'
 
 python -m classification.experiments.data.run                 # 数据审计 + 划分清单
+python -m classification.experiments.data.preprocess          # 保守时间过滤、预处理与 CSV 导出
 python -m classification.experiments.logistic.run             # 参考实现：逻辑回归
 python -m classification.experiments.tree.run                 # 参考实现：决策树 / 森林
 python -m classification.experiments.robustness.run           # 阈值与正则网格（只用训练+验证）

@@ -1,0 +1,46 @@
+{
+  "split_seed": 42,
+  "split_sizes": {
+    "train": 21000,
+    "validation": 4500,
+    "test": 4500
+  },
+  "positive_counts": {
+    "train": 1538,
+    "validation": 330,
+    "test": 330
+  },
+  "excluded_event_rows": {
+    "training": {
+      "LogInfo": {
+        "rows": 580551,
+        "excluded_same_or_after_or_invalid": 42942
+      },
+      "Userupdate_Info": {
+        "rows": 372463,
+        "excluded_same_or_after_or_invalid": 2861
+      }
+    },
+    "unlabelled": {
+      "LogInfo": {
+        "rows": 579991,
+        "excluded_same_or_after_or_invalid": 42248
+      },
+      "Userupdate_Info": {
+        "rows": 371716,
+        "excluded_same_or_after_or_invalid": 2836
+      }
+    }
+  },
+  "dropped_high_missing": [
+    "WeblogInfo_1",
+    "WeblogInfo_3"
+  ],
+  "feature_count": 978,
+  "numerical_count": 218,
+  "categorical_count": 37,
+  "scaling": "not applied; fit within model pipeline on training fold",
+  "sampling": "not applied; consider class_weight during model training",
+  "same_day_policy": "excluded",
+  "preprocessor_fit": "training split only"
+}

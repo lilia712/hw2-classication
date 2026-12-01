@@ -5,6 +5,7 @@
 | 目录 | 生成命令 | 内容 |
 | --- | --- | --- |
 | `data/` | `... .data.run` | `audit.json`（数据事实）、`feature_statistics.csv`、`split.csv`（`id,part,row,target`）、两张图 |
+| `data/` | `... .data.preprocess` | 预处理后的训练、验证、测试及无标签 CSV、处理参数及转换器；细节见 `docs/analysis/data.md` |
 | `<候选>/<variant>/` | `... .<候选>.run` | `metrics.json`、`predictions.csv`、`confusion.png`；两个变体时另有 `comparison.json` / `.png` |
 | `robustness/` | `... .robustness.run` | 网格 `regularisation.csv`、`threshold_curve.png`、`recommendation.json` |
 | `final/validation/`、`final/test/` | `... .final.run` | 选阈值用的验证结果；一次性测试结果 |
