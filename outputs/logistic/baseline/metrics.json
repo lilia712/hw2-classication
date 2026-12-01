@@ -9,36 +9,40 @@
   "threshold": 0.5,
   "metrics": {
     "threshold": 0.5,
-    "accuracy": 0.9233333333333333,
-    "precision": 0.3170731707317073,
-    "recall": 0.03939393939393939,
-    "f1": 0.07008086253369272,
-    "roc_auc": 0.7005755395683454,
-    "tn": 4142,
-    "fp": 28,
-    "fn": 317,
-    "tp": 13,
+    "accuracy": 0.9208888888888889,
+    "precision": 0.296875,
+    "recall": 0.05757575757575758,
+    "f1": 0.09644670050761421,
+    "roc_auc": 0.6871775307027106,
+    "tn": 4125,
+    "fp": 45,
+    "fn": 311,
+    "tp": 19,
     "n_rows": 4500,
     "n_positive": 330,
-    "predicted_positive_rate": 0.009111111111111111
+    "predicted_positive_rate": 0.014222222222222223
   },
   "data": {
     "route": "logistic",
-    "model": "LogisticRegression",
+    "family": "linear/probabilistic",
+    "algorithm": "LogisticRegression (L2)",
     "parameters": {
       "C": 1.0,
       "class_weight": null
     },
-    "events": [
-      "log",
-      "update"
-    ],
-    "design_columns": 258,
-    "sources": {
-      "master": "dataset_risk\\Master_Training_Set.csv",
-      "var_info": "dataset_risk\\var_info.csv",
-      "log": "dataset_risk\\LogInfo_Training_Set.csv",
-      "update": "dataset_risk\\Userupdate_Info_Training_Set.csv"
-    }
+    "input": {
+      "source": "outputs\\data",
+      "parts": {
+        "train": 21000,
+        "validation": 4500,
+        "test": 4500
+      },
+      "feature_count": 978,
+      "dtype": "float32",
+      "scaled": false,
+      "note": "encoded by 1 号's preprocessor fitted on the training part; same-day event rows already excluded"
+    },
+    "scaling": "StandardScaler fitted inside the Pipeline on the training part only",
+    "threshold_rule": "fixed 0.5 (reference)"
   }
 }

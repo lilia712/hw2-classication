@@ -1,0 +1,26 @@
+{
+  "stage": "validation",
+  "rows": [
+    {
+      "algorithm": "logistic (C=0.3)",
+      "roc_auc": 0.6871,
+      "f1_at_0.5": 0.0921,
+      "threshold": 0.15,
+      "precision_at_tuned": 0.1879,
+      "recall_at_tuned": 0.3576,
+      "f1_at_tuned": 0.2463,
+      "seconds": 0.8
+    },
+    {
+      "algorithm": "linear SVM (C=0.1, calibrated cv=3)",
+      "roc_auc": 0.6899,
+      "f1_at_0.5": 0.0,
+      "threshold": 0.1,
+      "precision_at_tuned": 0.1737,
+      "recall_at_tuned": 0.3364,
+      "f1_at_tuned": 0.2291,
+      "seconds": 120.2
+    }
+  ],
+  "caveat": "C, class_weight and the threshold are all selected on the same validation rows, so the reported F1 is mildly optimistic; the test part stays untouched and is used once by experiments/final at the frozen threshold"
+}

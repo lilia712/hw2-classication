@@ -1,0 +1,167 @@
+{
+  "stage": "validation",
+  "grid": {
+    "C": [
+      0.03,
+      0.1,
+      0.3,
+      1.0,
+      3.0
+    ],
+    "class_weight": [
+      "none",
+      "balanced"
+    ]
+  },
+  "rows": [
+    {
+      "C": 0.03,
+      "class_weight": "none",
+      "roc_auc": 0.6907,
+      "accuracy_at_0.5": 0.9231,
+      "f1_at_0.5": 0.0699,
+      "threshold": 0.15,
+      "accuracy_at_tuned": 0.842,
+      "precision_at_tuned": 0.1862,
+      "recall_at_tuned": 0.3424,
+      "f1_at_tuned": 0.2412,
+      "seconds": 0.6
+    },
+    {
+      "C": 0.03,
+      "class_weight": "balanced",
+      "roc_auc": 0.6817,
+      "accuracy_at_0.5": 0.6864,
+      "f1_at_0.5": 0.2042,
+      "threshold": 0.6,
+      "accuracy_at_tuned": 0.7724,
+      "precision_at_tuned": 0.1571,
+      "recall_at_tuned": 0.4818,
+      "f1_at_tuned": 0.237,
+      "seconds": 0.8
+    },
+    {
+      "C": 0.1,
+      "class_weight": "none",
+      "roc_auc": 0.6875,
+      "accuracy_at_0.5": 0.9216,
+      "f1_at_0.5": 0.0783,
+      "threshold": 0.15,
+      "accuracy_at_tuned": 0.8398,
+      "precision_at_tuned": 0.1872,
+      "recall_at_tuned": 0.3545,
+      "f1_at_tuned": 0.245,
+      "seconds": 0.7
+    },
+    {
+      "C": 0.1,
+      "class_weight": "balanced",
+      "roc_auc": 0.6796,
+      "accuracy_at_0.5": 0.6869,
+      "f1_at_0.5": 0.2035,
+      "threshold": 0.6,
+      "accuracy_at_tuned": 0.7693,
+      "precision_at_tuned": 0.1543,
+      "recall_at_tuned": 0.4788,
+      "f1_at_tuned": 0.2334,
+      "seconds": 0.9
+    },
+    {
+      "C": 0.3,
+      "class_weight": "none",
+      "roc_auc": 0.6871,
+      "accuracy_at_0.5": 0.9211,
+      "f1_at_0.5": 0.0921,
+      "threshold": 0.15,
+      "accuracy_at_tuned": 0.8396,
+      "precision_at_tuned": 0.1879,
+      "recall_at_tuned": 0.3576,
+      "f1_at_tuned": 0.2463,
+      "seconds": 0.7
+    },
+    {
+      "C": 0.3,
+      "class_weight": "balanced",
+      "roc_auc": 0.6788,
+      "accuracy_at_0.5": 0.6878,
+      "f1_at_0.5": 0.2049,
+      "threshold": 0.6,
+      "accuracy_at_tuned": 0.7696,
+      "precision_at_tuned": 0.1544,
+      "recall_at_tuned": 0.4788,
+      "f1_at_tuned": 0.2336,
+      "seconds": 1.1
+    },
+    {
+      "C": 1.0,
+      "class_weight": "none",
+      "roc_auc": 0.6872,
+      "accuracy_at_0.5": 0.9209,
+      "f1_at_0.5": 0.0964,
+      "threshold": 0.15,
+      "accuracy_at_tuned": 0.8396,
+      "precision_at_tuned": 0.1849,
+      "recall_at_tuned": 0.3485,
+      "f1_at_tuned": 0.2416,
+      "seconds": 0.8
+    },
+    {
+      "C": 1.0,
+      "class_weight": "balanced",
+      "roc_auc": 0.6786,
+      "accuracy_at_0.5": 0.6893,
+      "f1_at_0.5": 0.2066,
+      "threshold": 0.6,
+      "accuracy_at_tuned": 0.7696,
+      "precision_at_tuned": 0.1551,
+      "recall_at_tuned": 0.4818,
+      "f1_at_tuned": 0.2347,
+      "seconds": 1.2
+    },
+    {
+      "C": 3.0,
+      "class_weight": "none",
+      "roc_auc": 0.687,
+      "accuracy_at_0.5": 0.9211,
+      "f1_at_0.5": 0.0967,
+      "threshold": 0.15,
+      "accuracy_at_tuned": 0.8402,
+      "precision_at_tuned": 0.1868,
+      "recall_at_tuned": 0.3515,
+      "f1_at_tuned": 0.244,
+      "seconds": 0.9
+    },
+    {
+      "C": 3.0,
+      "class_weight": "balanced",
+      "roc_auc": 0.6785,
+      "accuracy_at_0.5": 0.6893,
+      "f1_at_0.5": 0.2057,
+      "threshold": 0.6,
+      "accuracy_at_tuned": 0.77,
+      "precision_at_tuned": 0.1554,
+      "recall_at_tuned": 0.4818,
+      "f1_at_tuned": 0.235,
+      "seconds": 1.2
+    }
+  ],
+  "winner": {
+    "C": 0.3,
+    "class_weight": "none",
+    "roc_auc": 0.6871,
+    "accuracy_at_0.5": 0.9211,
+    "f1_at_0.5": 0.0921,
+    "threshold": 0.15,
+    "accuracy_at_tuned": 0.8396,
+    "precision_at_tuned": 0.1879,
+    "recall_at_tuned": 0.3576,
+    "f1_at_tuned": 0.2463,
+    "seconds": 0.7
+  },
+  "configured_optimized": {
+    "C": 0.3,
+    "class_weight": null
+  },
+  "matches_configured": true,
+  "caveat": "C, class_weight and the threshold are all selected on the same validation rows, so the reported F1 is mildly optimistic; the test part stays untouched and is used once by experiments/final at the frozen threshold"
+}
