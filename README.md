@@ -3,8 +3,8 @@
 机器学习课程项目 2。数据沿用网络数据风控期中大作业的网贷借据数据，预测一笔借据**是否违约**
 （`target = 1`），正类占 7.33 %。
 
-**模型层尚未选定**：用几个模型、各用什么算法、拓展做什么，都还没定，见
-[模型层待定事项](docs/model-selection.md)。本文只规定"东西放哪、怎么跑"。
+**当前进度**：候选一已定并跑完（线性/概率 · 逻辑回归，见 [分析](docs/analysis/logistic.md)）；候选二与拓展方向
+尚未选定，见 [模型层决策](docs/model-selection.md)。本文只规定"东西放哪、怎么跑"。
 
 ## 每个目录放什么
 
@@ -12,10 +12,10 @@
 | --- | --- | --- |
 | `dataset_risk/` | 课程原始 CSV（约 104 MB，随仓库提交）、`description.txt`、`var_info.csv`、说明与校验和 | 派生特征、模型文件、改过的数据 |
 | `docs/` | 文档（索引见 [docs/README.md](docs/README.md)） | 代码、数据 |
-| `docs/analysis/` | 每个候选模型一篇实验记录（写法见 [该目录 README](docs/analysis/README.md)） | 还没定就先建空文件 |
+| `docs/analysis/` | 每篇一个候选或一份数据说明：已有 `data.md`（1 号）、`logistic.md`（2 号，候选一），其余等模型定稿（写法见 [该目录 README](docs/analysis/README.md)） | 还没定就先建空文件 |
 | `docs/agents/` | issue tracker、triage、domain 约定 | — |
 | `docs/PPT/` | 汇报幻灯片与素材（可选） | — |
-| `outputs/` | 运行产物：`metrics.json`、`predictions.csv`、图、`audit.json`（约定见 [outputs/README.md](outputs/README.md)） | 手改过的数字、手工整理的表 |
+| `outputs/` | 运行产物：`metrics.json`、`predictions.csv`、图、`audit.json`、`processed_*.csv`（约定见 [outputs/README.md](outputs/README.md)） | 手改过的数字、手工整理的表 |
 | `src/` | **全部代码**（仓库里唯一的代码目录） | 数据、报告、临时脚本 |
 | `src/classification/` | 5 个公共模块：`data / features / experiment / reporting / runner` | 某个算法专属的东西 |
 | `src/classification/experiments/<name>/` | 一个候选模型：`model.py` + `run.py` | 公共逻辑的副本 |
@@ -33,6 +33,8 @@
 - `validation` 用来选模型、选超参、选阈值；`test` 只在 `experiments/final` 用一次。
 - **0.5 不是默认阈值**：7.33 % 正类下它会把召回压到 4 %，阈值必须在验证集上选。
 - 预处理参数只能从训练数据学（填补、独热、标准化都放进 Pipeline，交叉验证时在每个训练折内拟合）。
+- 候选一直接读 1 号的导出 `outputs/data/processed_*.csv`（已填补+独热、未缩放），所以它只在 Pipeline 里做标准化；
+  其余候选仍走 `prepare_dataset` 的原始帧路径。
 
 ## 现状
 
@@ -40,18 +42,19 @@
 | --- | --- |
 | 目录、数据、校验和 | `dataset_risk/` |
 | 公共模块 | `data / features / experiment / reporting / runner` |
-| 数据审计 | `outputs/data/`（`audit.json` 里有全部实测事实） |
-| 参考实现 | 逻辑回归（`experiments/logistic/`）、决策树与森林（`experiments/tree/`）、复用期中参数的 LightGBM（`experiments/boosting/`） |
+| 预处理导出 | `outputs/data/processed_*.csv`（1 号：978 列，已填补+独热、未缩放） |
+| 候选一（已定） | 逻辑回归：`experiments/logistic/`，验证集 F1 0.0964 → 0.2463，AUC ≈ 0.687 |
+| 参考实现（未定） | 决策树与森林（`experiments/tree/`）、复用期中参数的 LightGBM（`experiments/boosting/`），仍是占位 |
 
 | 未定 / 待做 | 说明 |
 | --- | --- |
-| 模型层 | 用几个模型、各用什么算法、拓展做什么，都未定 → [model-selection.md](docs/model-selection.md) |
+| 候选二 | 家族与算法都未定 → [model-selection.md](docs/model-selection.md) |
+| 拓展方向 | 未定 |
 | 单元测试 | 清单见 [`src/tests/README.md`](src/tests/README.md) |
-| 两个候选的实跑 | 由负责人选定算法后再跑 |
 | 最终评估、报告、PPT | 参数冻结后由 0 号统一跑 |
 
-参考实现已经跑出的一组数字（**只作起点，不是本组结论**）：逻辑回归 Accuracy 0.9233 / F1 0.0701 / AUC 0.7006；
-加 `class_weight=balanced` 后 Accuracy 0.6871 / F1 0.2204 / AUC 0.6998。
+候选一在验证集上的结果（详见分析篇）：baseline（C=1.0，阈值 0.5）Accuracy 0.921 / F1 0.096 / AUC 0.687；
+optimized（C=0.3，阈值 0.15）Accuracy 0.840 / F1 0.246 / AUC 0.687——**F1 的提升来自阈值，不是正则**。
 
 ## 怎么跑
 
@@ -61,15 +64,16 @@
 $env:PYTHONPATH = 'src'
 
 python -m classification.experiments.data.run                 # 数据审计 + 划分清单
-python -m classification.experiments.data.preprocess          # 保守时间过滤、预处理与 CSV 导出
-python -m classification.experiments.logistic.run             # 参考实现：逻辑回归
-python -m classification.experiments.tree.run                 # 参考实现：决策树 / 森林
+python -m classification.experiments.data.preprocess          # 时间过滤、预处理并导出 processed_*.csv
+python -m classification.experiments.logistic.run             # 候选一：逻辑回归（读导出，含选择网格）
+python -m classification.experiments.tree.run                 # 参考实现（候选二未定）：决策树 / 森林
 python -m classification.experiments.robustness.run           # 阈值与正则网格（只用训练+验证）
-python -m classification.experiments.final.run --route logistic   # 参数冻结后的测试集评估
+python -m classification.experiments.final.run --route logistic   # 0 号：需先把导出接进 final，见分析篇第 5 节
 python -m unittest discover -s src/tests -v                   # 公共接口测试（待补）
 ```
 
 `--route` 后写 `experiments/` 下的目录名，换算法就换目录；`final` 按目录名动态加载，不用改公共文件。
+候选一读的是已提交的 `outputs/data/processed_*.csv`，不跑 `preprocess` 也能直接训练；重新生成导出时先跑它（会覆盖同名文件）。
 梯度提升候选需要 `lightgbm`：装上就 `pip install -r requirements.txt`，不装就把 `<pylibs>` 目录
 （存放离线 wheels）加进 `PYTHONPATH`：`$env:PYTHONPATH = "src;<pylibs>"`。
 
@@ -79,7 +83,7 @@ python -m unittest discover -s src/tests -v                   # 公共接口测�
 | --- | --- |
 | 0 号 | 仓库维护、公共模块、测试、最终评估、报告统稿（兼拓展） |
 | 1 号 | 数据与特征 |
-| 2 号 | 模型候选一（算法待定） |
-| 3 号 | 模型候选二（算法待定） |
+| 2 号 | 模型候选一：逻辑回归（已定） |
+| 3 号 | 模型候选二（待定） |
 
 0 号与 4 号同一人，所以仍是四人。任务、验收标准与里程碑见 [docs/team.md](docs/team.md)。

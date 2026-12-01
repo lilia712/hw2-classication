@@ -12,7 +12,7 @@
 | `final/summary.json` | 同上 | 阈值 + 测试集指标（报告"最终测试"的唯一数字来源） |
 | `final/holdout_scores.csv` | 同上加 `--holdout` | 3 万条无标签借据打分，演示用，不算指标；已 git-ignore |
 
-`<候选>` = `src/classification/experiments/` 下的目录名。
+`<候选>` = `src/classification/experiments/` 下的目录名。当前已有：`data/`（1 号）、`logistic/`（候选一，2 号）。
 
 ## 格式
 

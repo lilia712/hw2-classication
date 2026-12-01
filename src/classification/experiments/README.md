@@ -4,8 +4,9 @@
 
 | 目录 | 性质 |
 | --- | --- |
-| `data/`、`robustness/`、`final/` | 流程（数据审计、拓展分析、最终评估） |
-| `logistic/`、`tree/`、`boosting/` | 参考实现（逻辑回归、决策树/森林、复用期中的 LightGBM） |
+| `data/`、`robustness/`、`final/` | 流程（数据审计与导出、拓展分析、最终评估） |
+| `logistic/` | 候选一（已定）：逻辑回归，读 `outputs/data/processed_*.csv` |
+| `tree/`、`boosting/` | 参考实现（候选二未定）：决策树/森林、复用期中的 LightGBM |
 
 ## 一个候选的组成
 
@@ -26,6 +27,8 @@
 ## 硬要求
 
 - 不读 CSV、不划分数据、不做独热——这些在公共层。
+  **例外**：候选一读 1 号冻结的 `outputs/data/processed_*.csv`（已编码），因此它只做标准化，
+  并在收到原始帧列信息时显式报错。
 - 变体名固定 `baseline` / `optimized`（复用实现可 `reuse`），`build_model` 会校验。
 - `build_model` 里不许 `fit`，否则交叉验证会泄漏。
 - 必须能给 `predict_proba`；只有 `decision_function` 的算法在 `model.py` 里包一层校准。

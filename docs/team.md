@@ -1,23 +1,23 @@
 # 四人分工
 
-本组 4 人：0 号兼任 4 号，因此仍是四人。**模型相关的格子现在都是待定**，等
-[模型层决策](model-selection.md) 定下来再填。
+本组 4 人：0 号兼任 4 号，因此仍是四人。**候选一已定（逻辑回归）并完成，候选二与拓展方向待定**；
+最新状态见 [模型层决策](model-selection.md)。
 
 | 角色 | 负责目录 / 文件 | 交付物 | 验收 |
 | --- | --- | --- | --- |
 | **0 号**：仓库维护 + 整合 | `README.md`、`docs/`、`requirements.txt`、`src/classification/{experiment,reporting,runner}.py`、`src/tests/`、`experiments/final/` | 公共件、测试、最终评估、报告统稿 | 测试能跑；`final` 产出测试集指标；报告里每个数字都能在 `outputs/` 找到 |
-| **1 号**：数据与特征 | `src/classification/{data,features}.py`、`experiments/data/`、`docs/analysis/data.md`、`dataset_risk/README.md` | 数据审计、固定划分、特征接口、数据说明 | `outputs/data/audit.json` 可复现；新特征能说清是行内统计或在 Pipeline 内拟合 |
-| **2 号**：模型候选一 | `experiments/<算法目录>/`、`docs/analysis/<算法>.md` | 一个候选的 baseline 与优化版 | 两条变体 `metrics.json` 齐全；算法已登记；分析篇四节齐全 |
-| **3 号**：模型候选二 | 同上（另一个家族） | 另一个候选的 baseline 与优化版 | 同上，且与 2 号的家族不同 |
+| **1 号**：数据与特征 | `src/classification/{data,features}.py`、`experiments/data/`、`docs/analysis/data.md`、`dataset_risk/README.md` | 数据审计、固定划分、预处理导出、数据说明 | `outputs/data/preprocessing_metadata.json` 可复现；新特征能说清是行内统计或在 Pipeline 内拟合 |
+| **2 号**：模型候选一（逻辑回归） | `experiments/logistic/`、`docs/analysis/logistic.md` | 已完成：baseline / optimized、选择网格、同族对照、分析四节 | `outputs/logistic/` 齐全；算法已登记；数字与 `metrics.json` 一致 |
+| **3 号**：模型候选二（待定） | `experiments/<算法目录>/`、`docs/analysis/<算法>.md` | 另一个家族的 baseline 与优化版 | 与候选一家族不同；其余同上 |
 | **4 号**（0 号兼）：拓展 | `experiments/robustness/`、`docs/analysis/` 中的拓展篇 | 至少一个拓展方向的结论 | 有数字、有结论、能说明为什么 |
 
 ## 里程碑
 
 | 节点 | 内容 | 谁 |
 | --- | --- | --- |
-| M1 | 数据与划分冻结（已完成） | 1 号 |
-| M2 | 模型层定稿：两个家族、两个算法、拓展方向（填 `model-selection.md` 第 3 节） | 全员 |
-| M3 | 两个候选各出 baseline 与优化版 | 2、3 号 |
+| M1 | 数据与划分冻结（已完成），预处理导出已提交 | 1 号 |
+| M2 | 模型层定稿：候选一已定（逻辑回归）；候选二与拓展待定 | 全员 |
+| M3 | 两个候选各出 baseline 与优化版：候选一已完成，候选二待做 | 2、3 号 |
 | M4 | 拓展结论 + 参数冻结 | 4 号、0 号 |
 | M5 | `final` 跑一次 + 报告与 PPT | 0 号 |
 
