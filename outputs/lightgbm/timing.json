@@ -1,0 +1,17 @@
+{
+  "baseline": {
+    "fit_seconds": 3.677420400083065,
+    "predict_seconds": 0.1607838999480009,
+    "encoded_feature_count": 986
+  },
+  "previous": {
+    "fit_seconds": 5.11945530003868,
+    "predict_seconds": 0.18732569995336235,
+    "encoded_feature_count": 986
+  },
+  "cv_candidate": {
+    "fit_seconds": 6.620920200133696,
+    "predict_seconds": 0.21516160015016794,
+    "encoded_feature_count": 986
+  }
+}

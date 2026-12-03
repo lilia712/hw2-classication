@@ -1,0 +1,44 @@
+{
+  "stage": "validation",
+  "checks": [
+    {
+      "variant": "baseline",
+      "rows": 4500,
+      "metrics_and_predictions_match": true
+    },
+    {
+      "variant": "threshold_only",
+      "rows": 4500,
+      "metrics_and_predictions_match": true
+    },
+    {
+      "variant": "previous_fixed",
+      "rows": 4500,
+      "metrics_and_predictions_match": true
+    },
+    {
+      "variant": "previous",
+      "rows": 4500,
+      "metrics_and_predictions_match": true
+    },
+    {
+      "variant": "cv_candidate",
+      "rows": 4500,
+      "metrics_and_predictions_match": true
+    },
+    {
+      "variant": "optimized",
+      "rows": 4500,
+      "metrics_and_predictions_match": true
+    }
+  ],
+  "training_cv_trials": 10,
+  "folds_per_trial": 3,
+  "serialized_model_reproduces_scores_exactly": true,
+  "parameters_match_model_module": true,
+  "threshold_roundtrip_exact": true,
+  "protected_data_and_logistic_unchanged": true,
+  "active_random_forest_removed": true,
+  "test_evaluated": false,
+  "note": "full precision score CSV read with float_precision=round_trip"
+}

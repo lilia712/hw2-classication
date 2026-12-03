@@ -3,8 +3,10 @@
 Two deliberate rules:
 
 1. Per-listing aggregates (`log_*`, `uu_*`) only summarise the event rows that share one
-   `Idx`. They never use another listing's values, so computing them before or after the
-   split gives identical numbers: there is no validation/test leakage.
+   `Idx`, strictly before its listing date. Same-day, future and invalid-date events are
+   excluded, matching the frozen preprocessing export's observation-time policy.
+   They never use another listing's values, so computing them before or after the split
+   gives identical numbers: there is no validation/test leakage.
 2. Every *fitted* transformer (imputation, one-hot encoding, scaling) is built here and
    used inside a Pipeline, so scikit-learn fits it on training rows only -- including
    inside each cross-validation fold.
@@ -65,9 +67,10 @@ def aggregate_loginfo(log: pd.DataFrame) -> pd.DataFrame:
         "code": log["LogInfo1"].to_numpy(),
         "category": log["LogInfo2"].to_numpy(),
     })
-    frame = frame.dropna(subset=["login_date"]).reset_index(drop=True)
-    if frame.empty:
-        raise ValueError("LogInfo has no parsable login dates")
+    frame = frame.loc[
+        frame["listing_date"].notna() & frame["login_date"].notna()
+        & (frame["login_date"] < frame["listing_date"])
+    ].reset_index(drop=True)
 
     frame["days_before"] = _days_before(frame["listing_date"], frame["login_date"])
     grouped = frame.groupby(ID_COLUMN, sort=True)
@@ -111,9 +114,10 @@ def aggregate_userupdate(update: pd.DataFrame) -> pd.DataFrame:
         "listing_date": _parse_dates(update[EVENT_DATE_COLUMN]),
         "field": update["UserupdateInfo1"].astype(str).str.strip().str.lower().to_numpy(),
     })
-    frame = frame.dropna(subset=["update_date"]).reset_index(drop=True)
-    if frame.empty:
-        raise ValueError("Userupdate has no parsable update dates")
+    frame = frame.loc[
+        frame["listing_date"].notna() & frame["update_date"].notna()
+        & (frame["update_date"] < frame["listing_date"])
+    ].reset_index(drop=True)
 
     frame["days_before"] = _days_before(frame["listing_date"], frame["update_date"])
     grouped = frame.groupby(ID_COLUMN, sort=True)

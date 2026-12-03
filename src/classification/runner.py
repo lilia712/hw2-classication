@@ -1,8 +1,8 @@
 """Shared experiment plumbing: one dataset preparation, one evaluation harness.
 
-Every route (`logistic`, `tree`, `boosting`) calls the same two functions, so a difference
-between reported numbers can only come from the estimator, never from different data or a
-different split. Routes never touch `Master_Test_Set.csv`.
+Raw-frame candidates share data preparation and stratified splits. The logistic candidate
+consumes the data owner's frozen export, with its preprocessing differences documented in
+docs/README.md. Model development never scores `Master_Test_Set.csv`.
 """
 from __future__ import annotations
 

@@ -1,0 +1,39 @@
+{
+  "route": "lightgbm",
+  "algorithm_selected_by_user": true,
+  "environment": {
+    "python": "3.13.17",
+    "packages": {
+      "numpy": "2.2.6",
+      "pandas": "2.3.2",
+      "scipy": "1.17.1",
+      "scikit-learn": "1.9.1",
+      "lightgbm": "4.7.0"
+    }
+  },
+  "split": {
+    "seed": 42,
+    "parts": {
+      "train": {
+        "n_rows": 21000,
+        "n_positive": 1538,
+        "positive_rate": 0.07323809523809524
+      },
+      "validation": {
+        "n_rows": 4500,
+        "n_positive": 330,
+        "positive_rate": 0.07333333333333333
+      },
+      "test": {
+        "n_rows": 4500,
+        "n_positive": 330,
+        "positive_rate": 0.07333333333333333
+      }
+    }
+  },
+  "test_evaluated": false,
+  "hyperparameters": "training-only stratified 3-fold AP/AUC shortlist; validation F1 compares shortlist with incumbent",
+  "threshold": "exact validation precision-recall breakpoints, F1 then recall then lower threshold",
+  "input_policy": "shared raw-frame Pipeline fitted within every training fold; strict pre-listing events",
+  "limitations": "validation used for final incumbent comparison and threshold selection; logistic export has different preprocessing"
+}

@@ -1,0 +1,60 @@
+{
+  "name": "lightgbm-threshold_only",
+  "variant": "baseline",
+  "stage": "validation",
+  "fit_parts": [
+    "train"
+  ],
+  "split_seed": 42,
+  "threshold": 0.14087714951612856,
+  "metrics": {
+    "threshold": 0.14087714951612856,
+    "accuracy": 0.8695555555555555,
+    "precision": 0.23173277661795408,
+    "recall": 0.33636363636363636,
+    "f1": 0.27441285537700866,
+    "roc_auc": 0.7386396337475474,
+    "tn": 3802,
+    "fp": 368,
+    "fn": 219,
+    "tp": 111,
+    "n_rows": 4500,
+    "n_positive": 330,
+    "predicted_positive_rate": 0.10644444444444444,
+    "average_precision": 0.20099499693642442
+  },
+  "data": {
+    "route": "lightgbm",
+    "family": "tree/ensemble",
+    "events": [
+      "log",
+      "update"
+    ],
+    "sources": {
+      "master": "dataset_risk\\Master_Training_Set.csv",
+      "var_info": "dataset_risk\\var_info.csv",
+      "log": "dataset_risk\\LogInfo_Training_Set.csv",
+      "update": "dataset_risk\\Userupdate_Info_Training_Set.csv"
+    },
+    "design_columns": 258,
+    "observation_policy": "strictly before listing date; same day excluded",
+    "threshold_rule": "exact validation max-F1, then recall, then lower threshold",
+    "parameters": {
+      "device_type": "cpu",
+      "n_jobs": 4,
+      "random_state": 42,
+      "verbosity": -1,
+      "deterministic": true,
+      "force_col_wise": true,
+      "n_estimators": 100,
+      "learning_rate": 0.1,
+      "num_leaves": 31,
+      "min_child_samples": 20,
+      "subsample": 1.0,
+      "subsample_freq": 0,
+      "colsample_bytree": 1.0,
+      "reg_lambda": 0.0,
+      "class_weight": null
+    }
+  }
+}

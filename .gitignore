@@ -4,6 +4,10 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .ipynb_checkpoints/
+.local-checks/
+
+# 可由 LightGBM 运行命令重建；拟合后的编码器包含原始类别词表，留本地。
+outputs/lightgbm/optimized/model.joblib
 
 # 数据集随仓库提交（约 104 MB），校验和见 dataset_risk/README.md
 

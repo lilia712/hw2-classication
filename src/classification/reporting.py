@@ -27,7 +27,7 @@ def save_json(payload: dict, path) -> Path:
 
 
 def save_predictions(ids, y_true, y_score, *, threshold: float, path) -> Path:
-    """One row per evaluated listing, in split order, with the frozen threshold applied."""
+    """Preserve scores at observed-score thresholds; read with float_precision='round_trip'."""
     ids = np.asarray(ids)
     truth = np.asarray(y_true).ravel()
     score = np.asarray(y_score, dtype=float).ravel()
@@ -36,12 +36,12 @@ def save_predictions(ids, y_true, y_score, *, threshold: float, path) -> Path:
     frame = pd.DataFrame({
         "id": ids,
         "y_true": truth.astype(np.int8),
-        "score": np.round(score, 6),
+        "score": score,
         "y_pred": (score >= threshold).astype(np.int8),
     })
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    frame.to_csv(path, index=False, encoding="utf-8")
+    frame.to_csv(path, index=False, encoding="utf-8", float_format="%.17g", lineterminator="\n")
     return path
 
 

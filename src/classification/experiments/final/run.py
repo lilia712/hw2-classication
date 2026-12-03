@@ -45,12 +45,22 @@ def _build(route: str, variant: str, columns):
     return builder(columns, variant=variant)
 
 
+def _threshold_selector(route: str):
+    """Use a candidate's declared threshold policy, preserving the default for others."""
+    module = importlib.import_module(f"classification.experiments.{route}.model")
+    selector = getattr(module, "THRESHOLD_SELECTOR", None)
+    if selector is None:
+        return best_f1_threshold
+    module_name, function_name = selector.split(":", 1)
+    return getattr(importlib.import_module(module_name), function_name)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     add_data_arguments(parser)
     parser.add_argument("--route", default="logistic",
                         help="candidate directory name under src/classification/experiments/ "
-                             "(reference implementations: logistic, tree, boosting)")
+                             "(candidates: logistic, lightgbm; reference: boosting)")
     parser.add_argument("--variant", default="optimized", help="baseline / optimized / reuse")
     parser.add_argument("--output", default="outputs/final")
     parser.add_argument("--holdout", action="store_true",
@@ -74,8 +84,8 @@ def main() -> None:
                                fit_parts=("train",), eval_part="validation",
                                threshold=0.5, output_dir=output / "validation",
                                metadata=metadata)
-    threshold, validation_f1 = best_f1_threshold(validation_run.y_true, validation_run.y_score)
-    print(f"validation: best F1 {validation_f1:.4f} at threshold {threshold:.2f}")
+    threshold, validation_f1 = _threshold_selector(args.route)(validation_run.y_true, validation_run.y_score)
+    print(f"validation: best F1 {validation_f1:.4f} at threshold {threshold:.8g}")
 
     test_run = run_route(name, model, prepared.split, variant=args.variant,
                          fit_parts=("train", "validation"), eval_part="test",

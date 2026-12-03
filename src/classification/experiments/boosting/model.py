@@ -5,7 +5,7 @@ decisions were already validated there, so they are transplanted instead of retu
 third, optional candidate -- the two graded directions are A (linear/probabilistic) and
 B (tree/ensemble), and direction B's owner may choose this family instead.
 
-The dependency is imported lazily so the logistic and tree routes keep working on a machine
+The dependency is imported lazily so the logistic route keeps working on a machine
 without LightGBM. If a directory of offline wheels is available (the midterm ships Windows
 CPython 3.11 wheels), point `PYTHONPATH` at it instead of installing anything:
 
