@@ -2,7 +2,7 @@
 
 ## 方法
 
-用户已选定 LightGBM 为候选二，与候选一逻辑回归组成两类传统分类方法。
+LightGBM 为候选二，与候选一逻辑回归组成两类传统分类方法。
 LightGBM 逐轮按梯度叠加树，能学习非线性与特征交互；叶优先生长需要控制叶子数、叶样本、
 树深、采样和正则。关键参数还包括学习率、树数和类别权重。CPU 4 线程、种子 42，
 使用公共预处理后的稀疏输入，不使用原生类别处理或 GPU。
@@ -10,8 +10,8 @@ LightGBM 逐轮按梯度叠加树，能学习非线性与特征交互；叶优�
 依据：[LightGBM 调参](https://lightgbm.readthedocs.io/en/stable/Parameters-Tuning.html)、
 [防止预处理泄漏](https://scikit-learn.org/stable/common_pitfalls.html)。
 
-随机森林及两模型比较实现已精简移除；仅保留首轮简短证据 `initial_comparison.json`。
-详细旧代码和原始产物保存在已忽略的 `.local-checks/initial_candidates/`，不参与当前运行。
+关于模型的选择（随机森林 or LightGBM）仅保留首轮简短证据 `initial_comparison.json`。
+
 
 ## 设置
 
@@ -21,8 +21,7 @@ LightGBM 逐轮按梯度叠加树，能学习非线性与特征交互；叶优�
 AP 是 sklearn 的 average_precision_score，与梯形积分 PR-AUC 的定义不同。
 
 交叉验证只筛出一个备选，再与既有配置分别在验证集选择阈值，按验证 F1、AUC、Recall
-保留较优者；完全平分时保留旧配置。验证集因而参与最后一次配置对照和阈值选择，
-以下属于开发结果，不能作为独立泛化估计。测试集未评分。
+保留较优者；完全平分时保留旧配置。验证集因而参与最后一次配置对照和阈值选择。测试集未评分。
 
 阈值遍历 precision_recall_curve 的全部真实分数节点，最大化 F1；平分先取更高 Recall，
 再取更低阈值。输出保留完整分数精度，回读验收使用 pandas 的 float_precision='round_trip'。
@@ -30,7 +29,7 @@ final 入口按模型的 THRESHOLD_SELECTOR 使用同一策略，本轮没有调
 
 事件只统计严格早于借据日期的记录，同日也排除。数值中位数填补、缺失指示、类别众数填补、
 训练频次低于 50 的类别合并后独热编码，全部在 Pipeline 训练部分拟合，不标准化。
-与逻辑回归冻结导出的删列、计数零填和类别缺失处理仍有差异，不将全部性能差异归因于算法。
+与逻辑回归冻结导出的删列、计数零填和类别缺失处理仍有差异。
 
 ```powershell
 $env:PYTHONPATH = 'src'
@@ -39,7 +38,7 @@ $env:PYTHONPATH = 'src'
 ```
 
 不加 --search 时读取已有交叉验证候选并复现验证对照，不重复交叉验证；新目录无 CV 记录时使用冻结配置。
-已选参数见 selection.json，运行环境见 protocol.json；运行时可重建 optimized/model.joblib，该二进制仅本地生成，不随仓库提交。
+已选参数见 selection.json，运行环境见 protocol.json；运行时可重建 optimized/model.joblib。
 
 ## 结果
 

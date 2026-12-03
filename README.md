@@ -3,13 +3,13 @@
 机器学习课程项目 2。数据沿用网络数据风控期中大作业的网贷借据数据，预测一笔借据**是否违约**
 （`target = 1`），正类占 7.33 %。
 
-**当前进度**：候选一为逻辑回归（见 [分析](docs/analysis/logistic.md)），用户已选定候选二为
-**LightGBM**（见 [分析](docs/analysis/lightgbm.md)）；拓展方向仍待定，见 [模型层决策](docs/model-selection.md)。
+**当前进度**：候选一为逻辑回归（见 [分析](docs/analysis/logistic.md)），候选二为
+LightGBM（见 [分析](docs/analysis/lightgbm.md)）；拓展方向仍待定，见 [模型层决策](docs/model-selection.md)。
 
-本地进展（2026-12-02）：已完成 LightGBM 十配置、三折训练集交叉验证及验证对照，保留原参数，
+2026-12-02：已完成 LightGBM 十配置、三折训练集交叉验证及验证对照，保留原参数，
 精确阈值选择使验证 F1 从 0.2920 提高到 0.3001，AUC 为 0.7477。运行 `python -m classification.experiments.lightgbm.run --search`，
 产物保存在 `outputs/lightgbm/`；首轮随机森林与 LightGBM 的比较保留为 `initial_comparison.json`。
-模型选择已确定；用户已于 2026-12-03 授权按仓库流程提交，任务见 [#2](https://github.com/lilia712/hw2-classication/issues/2)，测试集留给最终评估。
+任务见 [#2](https://github.com/lilia712/hw2-classication/issues/2)，测试集留给最终评估。
 原始帧的公共事件聚合已统一为严格早于成交日，完整口径见 [文档约定](docs/README.md)。
 
 ## 每个目录放什么
@@ -55,7 +55,7 @@
 
 | 未定 / 待做 | 说明 |
 | --- | --- |
-| 候选二后续 | 优化与验证完成；用户已授权提交，独立测试留给最终评估 |
+| 候选二后续 | 优化与验证完成，独立测试留给最终评估 |
 | 拓展方向 | 未定 |
 | 单元测试 | 清单见 [`src/tests/README.md`](src/tests/README.md) |
 | 最终评估、报告、PPT | 参数冻结后由 0 号统一跑 |
