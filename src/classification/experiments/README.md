@@ -6,7 +6,7 @@
 | --- | --- |
 | `data/`、`robustness/`、`final/` | 流程（数据审计与导出、拓展分析、最终评估） |
 | `logistic/` | 候选一（已定）：逻辑回归，读 `outputs/data/processed_*.csv` |
-| `lightgbm/` | 候选二（用户已选定）：LightGBM、训练集内搜索、验证比较与报告生成 |
+| `lightgbm/` | 候选二：冻结输入、验证集选参、精确阈值与报告生成 |
 | `boosting/` | 独立保留的期中 LightGBM 参数复用参考 |
 
 ## 一个候选的组成
@@ -35,28 +35,40 @@
 - 必须能给 `predict_proba`；只有 `decision_function` 的算法在 `model.py` 里包一层校准。
 - 淘汰候选 = 删目录 + 在决策表记一行理由，不要留半成品。
 
+## 原始帧公共流程
+
+公共聚合已修正为严格 `event < listing`，同日也排除；空历史事件不移除借据。
+预处理仍在训练 Pipeline 内拟合。与逻辑回归冻结导出的剩余差异见 `docs/README.md`。
+
 ## 候选二 LightGBM 命令
 
 ```powershell
 $env:PYTHONPATH = 'src'
 python -m classification.experiments.lightgbm.run --search
-python -m classification.experiments.lightgbm.report
+python -m classification.experiments.lightgbm.run --report-only
 ```
 
 默认产物目录为 `outputs/lightgbm/`，分析写入 `docs/analysis/lightgbm.md`。
-运行前核对 `outputs/data/split.csv`。10 组有界配置仅在训练集内进行分层 3 折 CV，
-按平均 AP、ROC-AUC 筛一个新配置；每折建立全新 Pipeline，重新拟合填补与独热编码。
-固定树数，不以验证集早停。随后在固定验证集上比较该配置与旧 LightGBM 配置，
-各自按精确 PR 阈值选择最大 F1，保留较优者；测试集不参与。
+LightGBM 保留 `model.py + run.py`：模型和参数在 model.py，搜索、运行和报告在 run.py。
+运行完成自动更新分析；`--report-only` 只读取现有结果，不加载数据或构建模型，
+`--report <路径>` 指定文档位置。
 
-输出中的 `baseline` 固定阈值 0.5；`threshold_only` 复用 baseline 概率，只调整阈值；
-`previous` 使用旧参数与精确验证阈值；`optimized` 使用保留配置与其验证阈值。
-另存 `cv_candidate` 备选结果和 `previous_fixed` 旧阈值对照。阈值控制属于评价产物，不额外训练另一种模型。
-LightGBM 的 `THRESHOLD_SELECTOR` 声明与最终入口共享精确 PR 阈值策略，其它候选仍用原阈值网格。
-不加 `--search` 时复现模型模块冻结配置，重新在验证集选择阈值。
-初轮比较简表留在 `outputs/lightgbm/initial_comparison.json`，完整 trial 留在 `.local-checks/` 历史；
-RF、旧 tree 与两模型通用比较实现已移除。用户已授权按仓库流程提交，任务记录见 Issue #2。
-公共预测导出保留 17 位有效数字，与精确 PR 阈值策略一致；公共变更及兼容性验收见 Issue #1。
+LightGBM 使用公共 `classification.data.load_processed`，默认只读取
+`outputs/data/processed_train.csv`、`processed_validation.csv`，核对冻结划分清单并记录输入哈希。
+输入为 978 列 float32 冻结特征。
+LightGBM 只转 CSR，不重复填补、独热或缩放；11 组配置只拟合训练导出，
+参数与精确 F1 阈值在验证集选择，不在冻结导出上做内部 CV。
 
-公共聚合已修正为严格 `event < listing`，同日也排除；空历史事件不移除借据。
-预处理仍在训练 Pipeline 内拟合。与逻辑回归冻结导出的剩余差异见 `docs/README.md`。
+`baseline` 固定阈值 0.5；`threshold_only` 复用基线概率；`optimized` 为验证选定配置。
+不加 `--search` 时复现已有搜索或冻结配置，重新选择验证阈值。
+LightGBM 使用精确 PR 分数节点选择阈值。
+公共预测保留 17 位有效数字，逐位回读使用 `float_precision='round_trip'`。
+
+## LightGBM 拓展与最终评估
+
+`python -m classification.experiments.robustness.run --route lightgbm` 使用冻结参数分析验证阈值敏感性，
+默认输出至 `outputs/robustness/lightgbm/`，未运行前没有拓展结论。
+
+`python -m classification.experiments.final.run --route lightgbm` 使用同一冻结数据和精确阈值策略，
+仅此 LightGBM 分支请求 `include_test=True`，默认写入 `outputs/final/lightgbm/`，已有 summary 时拒绝覆盖。
+非 LightGBM 分支保留原行为；本次不运行真实测试集。

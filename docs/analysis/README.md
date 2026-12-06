@@ -4,9 +4,8 @@
 
 例外：`data.md` 由 1 号维护，写数据规模、缺失与不平衡、划分、特征方案与防泄漏论证（不是候选模型）。
 
-用户已选定候选二为 LightGBM。记录保留为 `lightgbm.md`，由
-`python -m classification.experiments.lightgbm.report` 从 `outputs/lightgbm/` 生成。
-初轮与随机森林的简短选型证据在 `outputs/lightgbm/initial_comparison.json`；不再保留独立 RF 分析。
+候选二记录为 `lightgbm.md`，由 `python -m classification.experiments.lightgbm.run` 在运行后生成；
+只更新报告时使用 `--report-only`，可用 `--report <路径>` 指定位置。报告只读取 `outputs/lightgbm/`。
 
 ## 命名
 
@@ -22,9 +21,10 @@
 | 结果 | 一张表：baseline 与 optimized 的 Accuracy / Precision / Recall / F1 / AUC / 训练耗时；数字取自 `outputs/<候选>/metrics.json` |
 | 讨论 | 与另一候选对比、失败与过拟合的证据、这个模型在本数据上的局限 |
 
-LightGBM 的设置需区分训练集内 3 折 AP/AUC 筛选、固定验证集比较和精确阈值选择；
-结果表保留 `baseline`、`threshold_only`、`previous_fixed`、`previous`、`cv_candidate`、`optimized`。
-报告须明确阈值控制复用基线概率、每折预处理独立拟合及测试集未参与选择。
+LightGBM 的设置写明团队冻结训练、验证输入、978 列 float32，以及不重复填补、编码或缩放。
+参数与精确 F1 阈值仅在验证集选择，不在冻结导出上做内部 CV；结果表保留
+`baseline`、`threshold_only`、`optimized`，阈值控制复用基线概率。
+与其他候选比较时，应说明输入与阈值选择策略，不能把策略差异全部归因于算法。
 
 ## 规则
 

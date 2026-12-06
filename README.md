@@ -6,9 +6,8 @@
 **当前进度**：候选一为逻辑回归（见 [分析](docs/analysis/logistic.md)），候选二为
 LightGBM（见 [分析](docs/analysis/lightgbm.md)）；拓展方向仍待定，见 [模型层决策](docs/model-selection.md)。
 
-2026-12-02：已完成 LightGBM 十配置、三折训练集交叉验证及验证对照，保留原参数，
-精确阈值选择使验证 F1 从 0.2920 提高到 0.3001，AUC 为 0.7477。运行 `python -m classification.experiments.lightgbm.run --search`，
-产物保存在 `outputs/lightgbm/`；首轮随机森林与 LightGBM 的比较保留为 `initial_comparison.json`。
+LightGBM:参数在验证集的 11 组配置中选择，阈值使用精确 F1 分数节点。
+运行 `python -m classification.experiments.lightgbm.run --search`，产物保存在 `outputs/lightgbm/`。
 任务见 [#2](https://github.com/lilia712/hw2-classication/issues/2)，测试集留给最终评估。
 原始帧的公共事件聚合已统一为严格早于成交日，完整口径见 [文档约定](docs/README.md)。
 
@@ -36,11 +35,12 @@ LightGBM（见 [分析](docs/analysis/lightgbm.md)）；拓展方向仍待定，
 - **无标签测试集不能算指标**（没有 `target`）。独立测试集从 30,000 条有标签数据里分层切：
   **21,000 / 4,500 / 4,500**（违约 1,538 / 330 / 330），`seed=42`，清单在 `outputs/data/split.csv`。
 - 指标统一 **Accuracy / Precision / Recall / F1（正类 = 违约）+ ROC-AUC**。
-- LightGBM 在训练集内交叉验证筛配置，再由 `validation` 比较保留配置并选择阈值；`test` 只在 `experiments/final` 用一次。
+- LightGBM 只拟合训练导出，在 `validation` 上选参数与阈值；不在冻结导出上做训练集 CV。`test` 只在 `experiments/final` 用一次。
 - **0.5 不是默认阈值**：7.33 % 正类下它会把召回压到 4 %，阈值必须在验证集上选。
 - 预处理参数只能从训练数据学（填补、独热、标准化都放进 Pipeline，交叉验证时在每个训练折内拟合）。
 - 候选一直接读 1 号的导出 `outputs/data/processed_*.csv`（已填补+独热、未缩放），所以它只在 Pipeline 里做标准化；
   其余候选仍走 `prepare_dataset` 的原始帧路径。
+- LightGBM 在本轮作为上述原始帧路线的例外，由公共 `classification.data.load_processed` 读取团队冻结的训练、验证导出，默认不打开测试导出。
 
 ## 现状
 
@@ -50,12 +50,12 @@ LightGBM（见 [分析](docs/analysis/lightgbm.md)）；拓展方向仍待定，
 | 公共模块 | `data / features / experiment / reporting / runner` |
 | 预处理导出 | `outputs/data/processed_*.csv`（1 号：978 列，已填补+独热、未缩放） |
 | 候选一（已定） | 逻辑回归：`experiments/logistic/`，验证集 F1 0.0964 → 0.2463，AUC ≈ 0.687 |
-| 候选二（已定） | LightGBM：`experiments/lightgbm/`，训练集内搜索、验证集选择与优化对照 |
+| 候选二（已定） | LightGBM：`experiments/lightgbm/`，冻结输入、验证集选参、精确阈值与优化对照 |
 | 期中参考 | `experiments/boosting/` 保留期中 LightGBM 参数复用，独立于候选二当前优化 |
 
 | 未定 / 待做 | 说明 |
 | --- | --- |
-| 候选二后续 | 优化与验证完成，独立测试留给最终评估 |
+| 候选一、二后续 | 优化与验证完成，独立测试留给最终评估 |
 | 拓展方向 | 未定 |
 | 单元测试 | 清单见 [`src/tests/README.md`](src/tests/README.md) |
 | 最终评估、报告、PPT | 参数冻结后由 0 号统一跑 |
@@ -73,14 +73,18 @@ $env:PYTHONPATH = 'src'
 python -m classification.experiments.data.run                 # 数据审计 + 划分清单
 python -m classification.experiments.data.preprocess          # 时间过滤、预处理并导出 processed_*.csv
 python -m classification.experiments.logistic.run             # 候选一：逻辑回归（读导出，含选择网格）
-python -m classification.experiments.lightgbm.run --search     # 候选二：训练集3折筛配置，再在验证集比较
-python -m classification.experiments.lightgbm.report           # 从运行产物生成四节分析
+python -m classification.experiments.lightgbm.run --search     # 候选二：验证集选参，运行后自动更新报告
+python -m classification.experiments.lightgbm.run --report-only  # 只从现有 LightGBM 结果更新报告
 python -m classification.experiments.robustness.run           # 阈值与正则网格（只用训练+验证）
+python -m classification.experiments.robustness.run --route lightgbm  # LightGBM 冻结参数的验证阈值敏感性
 python -m classification.experiments.final.run --route logistic   # 0 号：需先把导出接进 final，见分析篇第 5 节
 python -m unittest discover -s src/tests -v                   # 数据隔离与模型接口测试
 ```
 
 `--route` 后写 `experiments/` 下的目录名，换算法就换目录；`final` 按目录名动态加载，不用改公共文件。
+LightGBM 的 `run.py` 合并选参与报告生成；`--report-only` 不加载数据或训练，`--report <路径>` 指定分析文档位置。
+`final --route lightgbm` 使用冻结导出，默认写入 `outputs/final/lightgbm/`，已有 summary 时拒绝覆盖。
+非 LightGBM 路线保留原入口行为；当前不运行最终测试。
 候选一读的是已提交的 `outputs/data/processed_*.csv`，不跑 `preprocess` 也能直接训练；重新生成导出时先跑它（会覆盖同名文件）。
 梯度提升候选需要 `lightgbm`：装上就 `pip install -r requirements.txt`，不装就把 `<pylibs>` 目录
 （存放离线 wheels）加进 `PYTHONPATH`：`$env:PYTHONPATH = "src;<pylibs>"`。

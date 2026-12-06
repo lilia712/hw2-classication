@@ -13,7 +13,10 @@ The three tables follow the course data description:
 """
 from __future__ import annotations
 
+import csv
 from dataclasses import dataclass, replace
+import hashlib
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -23,6 +26,9 @@ from sklearn.model_selection import train_test_split
 ID_COLUMN = "Idx"
 TARGET_COLUMN = "target"
 DATA_ENCODING = "gbk"
+
+_EXPORT_KEYS = (ID_COLUMN, TARGET_COLUMN)
+_EXPORT_PARTS = ("train", "validation", "test")
 
 # `ListingInfo` is declared Numerical by the course variable dictionary but holds
 # "2014/3/5" strings; it is treated as a date and never fed to a model as a number.
@@ -149,6 +155,45 @@ class DataPart:
 
     def __len__(self) -> int:
         return len(self.frame)
+
+
+@dataclass(frozen=True)
+class ExportSplit:
+    """The export's existing partitions, with no synthetic combined dataset."""
+
+    _parts: dict[str, DataPart]
+    seed: int = 42
+
+    def part(self, name: str) -> DataPart:
+        if name not in _EXPORT_PARTS:
+            raise ValueError(f"unknown processed export part: {name!r}")
+        if name not in self._parts:
+            raise ValueError(
+                f"processed export part {name!r} was not loaded; "
+                "use load_processed(..., include_test=True) for final evaluation"
+            )
+        return self._parts[name]
+
+    def summary(self) -> dict:
+        return {
+            "seed": self.seed,
+            "loaded_parts": list(self._parts),
+            "parts": {
+                name: {
+                    "n_rows": len(part),
+                    "n_positive": int(part.target.sum()),
+                    "positive_rate": float(part.target.mean()),
+                }
+                for name, part in self._parts.items()
+            },
+        }
+
+
+@dataclass(frozen=True)
+class PreparedExport:
+    split: ExportSplit
+    info: dict
+    columns: None = None
 
 
 @dataclass(frozen=True)
@@ -346,3 +391,105 @@ def write_split_rows(split: StratifiedSplit) -> pd.DataFrame:
         "row": np.arange(1, len(split.dataset) + 1),
         "target": split.dataset.target,
     })
+
+
+def _read_export_csv(path: Path) -> pd.DataFrame:
+    if not path.is_file():
+        raise FileNotFoundError(
+            f"{path} not found; obtain the team's frozen preprocessing export first"
+        )
+    # pandas mangles duplicate headers before exposing .columns; inspect the original
+    # header so a malformed export cannot silently become a different feature schema.
+    with path.open("r", encoding="utf-8-sig", newline="") as stream:
+        header = next(csv.reader(stream), [])
+    if len(header) != len(set(header)):
+        raise ValueError(f"{path}: duplicate columns in CSV header")
+    return pd.read_csv(path)
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def load_processed(directory="outputs/data", *, include_test=False) -> PreparedExport:
+    """Read frozen float32 exports without fitting or repartitioning.
+
+    Development opens train and validation only. Final evaluation must explicitly
+    request include_test=True. The unlabelled export is never read here.
+    """
+    directory = Path(directory)
+    manifest_path = directory / "split.csv"
+    manifest = _read_export_csv(manifest_path)
+    missing = {"id", "part", "target"} - set(manifest.columns)
+    if missing:
+        raise ValueError(f"{manifest_path}: missing columns {sorted(missing)}")
+    if manifest["id"].isna().any() or manifest["id"].duplicated().any():
+        raise ValueError(f"{manifest_path}: manifest IDs must be nonmissing and unique")
+    if not manifest["part"].isin(_EXPORT_PARTS).all():
+        raise ValueError(f"{manifest_path}: unknown or missing part assignments")
+    if not manifest["target"].isin((0, 1)).all():
+        raise ValueError(f"{manifest_path}: target must contain only binary labels 0 and 1")
+
+    names = _EXPORT_PARTS if include_test else _EXPORT_PARTS[:2]
+    parts, source_hashes = {}, {}
+    feature_columns = None
+    seen_ids = set()
+    for name in names:
+        path = directory / f"processed_{name}.csv"
+        table = _read_export_csv(path)
+        missing = set(_EXPORT_KEYS) - set(table.columns)
+        if missing:
+            raise ValueError(f"{path}: missing columns {sorted(missing)}")
+        if table.empty:
+            raise ValueError(f"{path}: processed export part must be nonempty")
+        ids = table["Idx"].to_numpy()
+        if table["Idx"].isna().any():
+            raise ValueError(f"{path}: Idx must not contain missing values")
+        if table["Idx"].duplicated().any():
+            raise ValueError(f"{path}: duplicate Idx values")
+        if seen_ids.intersection(ids):
+            raise ValueError(f"{path}: Idx values overlap another loaded part")
+        seen_ids.update(ids)
+        target = table["target"].to_numpy()
+        if not np.isin(target, (0, 1)).all():
+            raise ValueError(f"{path}: target must contain only binary labels 0 and 1")
+        features = table.drop(columns=list(_EXPORT_KEYS))
+        if not len(features.columns):
+            raise ValueError(f"{path}: processed export has no feature columns")
+        if feature_columns is None:
+            feature_columns = list(features.columns)
+        elif list(features.columns) != feature_columns:
+            raise ValueError(f"{path}: feature columns/order differs from the training export")
+        try:
+            # Preserve the existing export parse-then-cast representation.
+            frame = features.astype(np.float32)
+        except (TypeError, ValueError) as error:
+            raise ValueError(f"{path}: features must be numeric float32 export values") from error
+        if not np.isfinite(frame.to_numpy()).all():
+            raise ValueError(f"{path}: features must be finite, with no NaN or infinity")
+        parts[name] = DataPart(name, frame, target.astype(np.int8), ids)
+        source_hashes[path.name] = _sha256(path)
+
+    for name, part in parts.items():
+        expected = manifest.loc[manifest["part"].eq(name), ["id", "target"]]
+        if not np.array_equal(part.ids, expected["id"].to_numpy()):
+            raise ValueError(f"processed_{name}.csv: Idx/order differs from split.csv for {name!r}")
+        if not np.array_equal(part.target, expected["target"].to_numpy()):
+            raise ValueError(f"processed_{name}.csv: target differs from split.csv for {name!r}")
+    source_hashes[manifest_path.name] = _sha256(manifest_path)
+    info = {
+        "source": str(directory),
+        "input_kind": "processed_export",
+        "feature_count": len(feature_columns),
+        "dtype": "float32",
+        "loaded_parts": list(parts),
+        "parts": {name: len(part) for name, part in parts.items()},
+        "source_hashes": source_hashes,
+        "scaled": False,
+        "preprocessing": "frozen team export; no preprocessing is fitted or repeated by this loader",
+    }
+    return PreparedExport(split=ExportSplit(parts), info=info)

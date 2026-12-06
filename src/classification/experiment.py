@@ -10,6 +10,7 @@ from __future__ import annotations
 import numpy as np
 from sklearn.metrics import (accuracy_score, confusion_matrix, f1_score,
                              precision_score, recall_score, roc_auc_score)
+from sklearn.metrics import precision_recall_curve
 
 DEFAULT_THRESHOLD = 0.5
 METRIC_KEYS = ("accuracy", "precision", "recall", "f1", "roc_auc")
@@ -82,3 +83,28 @@ def best_f1_threshold(y_true, y_score, *, thresholds=None) -> tuple[float, float
     table = threshold_table(y_true, y_score, thresholds=thresholds)
     best = max(table, key=lambda row: (row["f1"], row["recall"]))
     return float(best["threshold"]), float(best["f1"])
+
+
+def best_f1_threshold_exact(y_true, y_score) -> tuple[float, float]:
+    """Return the maximum-F1 observed-score threshold, using validation rows only.
+
+    The caller supplies the validation vectors; this pure function reads no dataset.
+    Scores must be finite probabilities and truth must contain both binary classes.
+    All unique observed scores are evaluated with the project's ``score >= threshold``
+    rule. Equal F1 values prefer greater recall, then the lower threshold.
+    """
+    truth = np.asarray(y_true).ravel()
+    scores = np.asarray(y_score, dtype=float).ravel()
+    # Reuse the public metric validation for alignment, binary classes, finite scores
+    # and probability bounds, rather than maintaining a second input contract.
+    classification_metrics(truth, scores, threshold=0.5)
+    _, recall, thresholds = precision_recall_curve(truth, scores)
+    n_positive = int(truth.sum())
+    # Integer counts avoid floating arithmetic making mathematically equal F1 values
+    # unequal when precision and recall are combined in different proportions.
+    true_positive = np.rint(recall[:-1] * n_positive).astype(np.int64)
+    predicted_positive = len(scores) - np.searchsorted(np.sort(scores), thresholds, side="left")
+    f1 = 2.0 * true_positive / (n_positive + predicted_positive)
+    best = max(range(len(thresholds)),
+               key=lambda index: (f1[index], recall[index], -thresholds[index]))
+    return float(thresholds[best]), float(f1[best])

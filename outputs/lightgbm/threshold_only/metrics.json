@@ -6,39 +6,50 @@
     "train"
   ],
   "split_seed": 42,
-  "threshold": 0.14087714951612856,
+  "threshold": 0.12001883292162864,
   "metrics": {
-    "threshold": 0.14087714951612856,
-    "accuracy": 0.8695555555555555,
-    "precision": 0.23173277661795408,
-    "recall": 0.33636363636363636,
-    "f1": 0.27441285537700866,
-    "roc_auc": 0.7386396337475474,
-    "tn": 3802,
-    "fp": 368,
-    "fn": 219,
-    "tp": 111,
+    "threshold": 0.12001883292162864,
+    "accuracy": 0.85,
+    "precision": 0.21105527638190955,
+    "recall": 0.38181818181818183,
+    "f1": 0.27184466019417475,
+    "roc_auc": 0.7361194680619142,
+    "tn": 3699,
+    "fp": 471,
+    "fn": 204,
+    "tp": 126,
     "n_rows": 4500,
     "n_positive": 330,
-    "predicted_positive_rate": 0.10644444444444444,
-    "average_precision": 0.20099499693642442
+    "predicted_positive_rate": 0.13266666666666665,
+    "average_precision": 0.19417401015328078
   },
   "data": {
     "route": "lightgbm",
     "family": "tree/ensemble",
-    "events": [
-      "log",
-      "update"
-    ],
-    "sources": {
-      "master": "dataset_risk\\Master_Training_Set.csv",
-      "var_info": "dataset_risk\\var_info.csv",
-      "log": "dataset_risk\\LogInfo_Training_Set.csv",
-      "update": "dataset_risk\\Userupdate_Info_Training_Set.csv"
+    "input_kind": "processed_export",
+    "input": {
+      "source": "outputs\\data",
+      "input_kind": "processed_export",
+      "feature_count": 978,
+      "dtype": "float32",
+      "loaded_parts": [
+        "train",
+        "validation"
+      ],
+      "parts": {
+        "train": 21000,
+        "validation": 4500
+      },
+      "source_hashes": {
+        "processed_train.csv": "5a1af7e18ca237139a21cc5b1169079f2c59230ecc21d28f2bf2e56e0763e9a2",
+        "processed_validation.csv": "fd8c5cb5c7d60ef0c3a0cf9be926ba30feaee2b0a3781bf2dd5a11a15daa4a37",
+        "split.csv": "1e631a0f26711d5c4d16bea71b49cedc1483d542529952bfcaeb8da61b1b0b96"
+      },
+      "scaled": false,
+      "preprocessing": "frozen team export; no preprocessing is fitted or repeated by this loader"
     },
-    "design_columns": 258,
-    "observation_policy": "strictly before listing date; same day excluded",
-    "threshold_rule": "exact validation max-F1, then recall, then lower threshold",
+    "design_columns": 978,
+    "threshold_rule": "exact validation maximum F1, then recall, then lower threshold",
     "parameters": {
       "device_type": "cpu",
       "n_jobs": 4,

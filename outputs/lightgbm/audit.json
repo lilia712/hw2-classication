@@ -1,44 +1,34 @@
 {
-  "stage": "validation",
-  "checks": [
+  "route": "lightgbm",
+  "input_kind": "processed_export",
+  "feature_count": 978,
+  "dtype": "float32",
+  "input_source_hashes": {
+    "processed_train.csv": "5a1af7e18ca237139a21cc5b1169079f2c59230ecc21d28f2bf2e56e0763e9a2",
+    "processed_validation.csv": "fd8c5cb5c7d60ef0c3a0cf9be926ba30feaee2b0a3781bf2dd5a11a15daa4a37",
+    "split.csv": "1e631a0f26711d5c4d16bea71b49cedc1483d542529952bfcaeb8da61b1b0b96"
+  },
+  "loaded_parts": [
+    "train",
+    "validation"
+  ],
+  "threshold_policy": "best_f1_threshold_exact",
+  "prediction_checks": [
     {
       "variant": "baseline",
       "rows": 4500,
-      "metrics_and_predictions_match": true
-    },
-    {
-      "variant": "threshold_only",
-      "rows": 4500,
-      "metrics_and_predictions_match": true
-    },
-    {
-      "variant": "previous_fixed",
-      "rows": 4500,
-      "metrics_and_predictions_match": true
-    },
-    {
-      "variant": "previous",
-      "rows": 4500,
-      "metrics_and_predictions_match": true
-    },
-    {
-      "variant": "cv_candidate",
-      "rows": 4500,
-      "metrics_and_predictions_match": true
+      "metrics_verified": true
     },
     {
       "variant": "optimized",
       "rows": 4500,
-      "metrics_and_predictions_match": true
+      "metrics_verified": true
+    },
+    {
+      "variant": "threshold_only",
+      "rows": 4500,
+      "metrics_verified": true
     }
   ],
-  "training_cv_trials": 10,
-  "folds_per_trial": 3,
-  "serialized_model_reproduces_scores_exactly": true,
-  "parameters_match_model_module": true,
-  "threshold_roundtrip_exact": true,
-  "protected_data_and_logistic_unchanged": true,
-  "active_random_forest_removed": true,
-  "test_evaluated": false,
-  "note": "full precision score CSV read with float_precision=round_trip"
+  "test_evaluated": false
 }

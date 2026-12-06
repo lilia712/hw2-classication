@@ -7,21 +7,25 @@
 | `data/` | `... .data.run` | `audit.json`（数据事实）、`feature_statistics.csv`、`split.csv`（`id,part,row,target`）、两张图 |
 | `data/` | `... .data.preprocess` | 预处理后的训练、验证、测试及无标签 CSV、处理参数及转换器；细节见 `docs/analysis/data.md` |
 | `<候选>/<variant>/` | `... .<候选>.run` | `metrics.json`、`predictions.csv`、`confusion.png`；两个变体时另有 `comparison.json` / `.png` |
-| `lightgbm/` | `... .lightgbm.run --search` | 训练集内 CV 筛选、验证比较、选择记录、协议与环境、耗时与图表 |
-| `lightgbm/<variant>/` | 同上 | `baseline/`、`threshold_only/`、`previous_fixed/`、`previous/`、`cv_candidate/`、`optimized/` 的指标、全精度概率与混淆矩阵；可重建的拟合模型仅本地生成、不提交 |
-| `lightgbm/initial_comparison.json` | 从首轮机器产物提取并保留 | 初轮 RF/LightGBM 简表、参数、计时与输入协议，保留选型依据 |
+| `lightgbm/` | `... .lightgbm.run --search` | 冻结输入的验证集 11 配置搜索、精确阈值、协议与环境、耗时与图表 |
+| `lightgbm/<variant>/` | 同上 | `baseline/`、`threshold_only/`、`optimized/` 的指标、全精度概率与混淆矩阵 |
 | `robustness/` | `... .robustness.run` | 网格 `regularisation.csv`、`threshold_curve.png`、`recommendation.json` |
+| `robustness/lightgbm/` | `... .robustness.run --route lightgbm` | LightGBM 冻结参数的验证阈值敏感性结果 |
 | `final/validation/`、`final/test/` | `... .final.run` | 选阈值用的验证结果；一次性测试结果 |
 | `final/summary.json` | 同上 | 阈值 + 测试集指标（报告"最终测试"的唯一数字来源） |
+| `final/lightgbm/{validation,test}/` | `... .final.run --route lightgbm` | LightGBM 验证与一次性测试结果 |
+| `final/lightgbm/summary.json` | 同上 | LightGBM 最终摘要；已有 summary 时拒绝覆盖 |
 | `final/holdout_scores.csv` | 同上加 `--holdout` | 3 万条无标签借据打分，演示用，不算指标；已 git-ignore |
 
 `<候选>` = `src/classification/experiments/` 下的目录名。当前已有：`data/`（1 号）、
 `logistic/`（候选一，2 号）、`lightgbm/`（候选二，3 号）。
-首轮完整 trial 留在被忽略的 `.local-checks/` 历史中供本地回退，正式产物目录不再维护 RF 预测与图表。
+LightGBM 的新加载器 `classification.data.load_processed` 默认只读取冻结训练、验证导出，
+使用与逻辑回归相同列顺序的 978 列 float32 特征；只转换 CSR，不重复预处理。
+LightGBM 在验证集上选择参数与精确阈值，不在冻结导出上做内部 CV，threshold_only 复用基线概率。
 
-LightGBM 的 10 组有界配置先在训练集内分层 3 折比较平均 AP/AUC，再只将一个新配置与旧配置
-送入验证比较。两配置分别按精确 PR 阈值最大化 F1，保留较优者。所有指标仍为开发结果，
-测试集只由 `final` 评分。
+LightGBM 训练结束自动更新分析文档；`... .lightgbm.run --report-only` 仅读取现有输出。
+只有 LightGBM 最终评估请求新加载器的 `include_test=True`；非 LightGBM 公共入口行为不变。
+当前没有运行真实测试集，也未据未运行的 LightGBM 拓展入口形成结论。
 
 ## 格式
 

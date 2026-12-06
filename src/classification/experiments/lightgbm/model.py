@@ -1,19 +1,21 @@
-"""CPU LightGBM candidate with a baseline and bounded training-CV alternatives.
+"""CPU LightGBM candidate consuming the team's frozen preprocessing export.
 
 The dependency is imported only when building this route. The shared preprocessor
-supplies an encoded sparse matrix; these configurations therefore use no native
-categorical-feature parameters. ``SEARCH_PARAMETERS`` contains complete estimator
-parameter dictionaries: the previous optimized configuration and nine alternatives.
+has already supplied imputed, one-hot-encoded, unscaled numeric columns. This module
+only converts that matrix to CSR float32; it never repeats preprocessing or scaling.
+``SEARCH_PARAMETERS`` defines the bounded parameter configurations for this experiment.
 """
 from __future__ import annotations
 
+import numpy as np
+from scipy import sparse
 from sklearn.pipeline import Pipeline
-
-from classification.data import ResolvedColumns
-from classification.features import build_preprocessor
+from sklearn.preprocessing import FunctionTransformer
 
 VARIANTS = ("baseline", "optimized")
-THRESHOLD_SELECTOR = "classification.experiments.lightgbm.selection:choose_threshold"
+INPUT_KIND = "processed_export"
+DATA_LOADER = "classification.data:load_processed"
+THRESHOLD_SELECTOR = "classification.experiment:best_f1_threshold_exact"
 
 _COMMON = {
     "device_type": "cpu",
@@ -45,21 +47,23 @@ VARIANT_PARAMETERS: dict[str, dict] = {
         "reg_lambda": 0.0,
         "class_weight": None,
     },
-    # Retained after training-CV and validation comparison (2026-12-02).
+    # Selected on validation using the team's frozen export (2026-12-06).
     # The exact decision threshold is recorded in outputs/lightgbm/selection.json.
     "optimized": {
         **_TUNED_COMMON,
-        "n_estimators": 400,
+        "n_estimators": 600,
         "learning_rate": 0.03,
         "num_leaves": 15,
         "min_child_samples": 100,
-        "class_weight": "balanced",
+        "max_depth": 5,
+        "reg_lambda": 5.0,
+        "class_weight": None,
+        "scale_pos_weight": 3.0,
     },
 }
 
-# Snapshot independent of VARIANT_PARAMETERS: freezing a new winner must not alter
-# the earlier comparison configuration or the first training-CV trial.
-PREVIOUS_PARAMETERS = {
+# Fixed search configurations, independent of the selected optimized variant.
+REFERENCE_PARAMETERS = {
     **_TUNED_COMMON,
     "n_estimators": 400,
     "learning_rate": 0.03,
@@ -69,7 +73,7 @@ PREVIOUS_PARAMETERS = {
 }
 
 SEARCH_PARAMETERS: list[dict] = [
-    dict(PREVIOUS_PARAMETERS),
+    dict(REFERENCE_PARAMETERS),
     *[
         {
             **_TUNED_COMMON,
@@ -97,10 +101,23 @@ SEARCH_PARAMETERS: list[dict] = [
 ]
 
 
-def build_model(columns: ResolvedColumns, *, variant: str = "baseline") -> Pipeline:
-    """Return a fresh, unfitted raw-frame Pipeline for one named variant."""
+def to_csr_float32(frame):
+    """Convert an already prepared numeric matrix without learning any statistic."""
+    matrix = sparse.csr_matrix(frame, dtype=np.float32)
+    if not np.isfinite(matrix.data).all():
+        raise ValueError("processed export matrix must contain only finite float32 values")
+    return matrix
+
+
+def build_model(columns=None, *, variant: str = "baseline") -> Pipeline:
+    """Return a fresh, unfitted Pipeline accepting only the processed-export route."""
     if variant not in VARIANTS:
         raise ValueError(f"unknown variant {variant!r}; expected one of {VARIANTS}")
+    if columns is not None:
+        raise ValueError(
+            "LightGBM consumes the processed export, not raw-frame column metadata; "
+            "use classification.data.load_processed and pass columns=None"
+        )
     try:
         from lightgbm import LGBMClassifier
     except ImportError as error:
@@ -109,6 +126,6 @@ def build_model(columns: ResolvedColumns, *, variant: str = "baseline") -> Pipel
             "python -m pip install lightgbm"
         ) from error
     return Pipeline([
-        ("preprocess", build_preprocessor(columns, scale=False)),
+        ("matrix", FunctionTransformer(to_csr_float32, accept_sparse=True)),
         ("classifier", LGBMClassifier(**VARIANT_PARAMETERS[variant])),
     ])

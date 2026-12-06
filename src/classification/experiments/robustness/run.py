@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
+from time import perf_counter
 
 import matplotlib
 
@@ -31,9 +32,12 @@ import pandas as pd
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 
+from classification.data import load_processed
 from classification.experiment import classification_metrics, threshold_table
+from classification.experiment import best_f1_threshold_exact
 from classification.features import build_preprocessor
 from classification.reporting import plot_threshold_sweep, save_json
+from classification.reporting import save_predictions
 from classification.runner import add_data_arguments, prepare_dataset, predict_scores
 
 C_GRID = (0.03, 0.1, 0.3, 1.0, 3.0)
@@ -65,11 +69,46 @@ def plot_grid(frame: pd.DataFrame, path: Path) -> None:
     plt.close(figure)
 
 
+def lightgbm_threshold_sensitivity(args):
+    """Diagnose validation thresholds for the frozen LightGBM candidate only."""
+    prepared = load_processed(args.processed_dir)
+    train, validation = prepared.split.part("train"), prepared.split.part("validation")
+    from classification.experiments.lightgbm import model as module
+    estimator = module.build_model(None, variant="optimized")
+    start = perf_counter()
+    estimator.fit(train.frame, train.target)
+    seconds = perf_counter() - start
+    scores = predict_scores(estimator, validation.frame)
+    chosen, _ = best_f1_threshold_exact(validation.target, scores)
+    thresholds = np.unique(np.r_[np.arange(.01, 1, .01), chosen, .5])
+    rows = threshold_table(validation.target, scores, thresholds=thresholds)
+    output = Path(args.output) / args.route
+    output.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(rows).to_csv(output / "thresholds.csv", index=False, lineterminator="\n")
+    plot_threshold_sweep(rows, output / "thresholds.png", title=f"{args.route}: validation threshold sensitivity", chosen=chosen)
+    save_predictions(validation.ids, validation.target, scores, threshold=chosen, path=output / "predictions.csv")
+    save_json({"route": args.route, "stage": "validation", "fit_parts": ["train"],
+               "parameters": module.VARIANT_PARAMETERS["optimized"], "input": prepared.info,
+               "fit_seconds": seconds, "chosen_threshold": chosen,
+               "metrics": classification_metrics(validation.target, scores, threshold=chosen),
+               "metrics_at_0_5": classification_metrics(validation.target, scores, threshold=.5),
+               "test_evaluated": False,
+               "interpretation": "threshold sensitivity of a fixed model; supplementary diagnostic, not an additional hyperparameter experiment",
+               "limitation": "threshold selected on validation; independent generalization requires final evaluation"},
+              output / "summary.json")
+    print(f"wrote {output}; validation only")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     add_data_arguments(parser)
     parser.add_argument("--output", default="outputs/robustness")
+    parser.add_argument("--route", choices=("logistic", "lightgbm"), default="logistic")
+    parser.add_argument("--processed-dir", default="outputs/data", help="frozen export directory for LightGBM")
     args = parser.parse_args()
+    if args.route == "lightgbm":
+        lightgbm_threshold_sensitivity(args)
+        return
 
     prepared = prepare_dataset(args.data_dir, seed=args.seed, val_fraction=args.val_fraction,
                                test_fraction=args.test_fraction, events=tuple(args.events))

@@ -1,17 +1,27 @@
 {
   "baseline": {
-    "fit_seconds": 3.677420400083065,
-    "predict_seconds": 0.1607838999480009,
-    "encoded_feature_count": 986
+    "fit_seconds": 3.2735688000102527,
+    "predict_seconds": 0.12193000002298504,
+    "encoded_feature_count": 978
   },
-  "previous": {
-    "fit_seconds": 5.11945530003868,
-    "predict_seconds": 0.18732569995336235,
-    "encoded_feature_count": 986
-  },
-  "cv_candidate": {
-    "fit_seconds": 6.620920200133696,
-    "predict_seconds": 0.21516160015016794,
-    "encoded_feature_count": 986
+  "optimized": {
+    "fit_seconds": 7.515936599986162,
+    "predict_seconds": 0.1772349000093527,
+    "encoded_feature_count": 978,
+    "metrics_at_0_5": {
+      "threshold": 0.5,
+      "accuracy": 0.9237777777777778,
+      "precision": 0.43434343434343436,
+      "recall": 0.1303030303030303,
+      "f1": 0.20046620046620048,
+      "roc_auc": 0.7489332170627134,
+      "tn": 4114,
+      "fp": 56,
+      "fn": 287,
+      "tp": 43,
+      "n_rows": 4500,
+      "n_positive": 330,
+      "predicted_positive_rate": 0.022
+    }
   }
 }

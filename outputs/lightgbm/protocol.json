@@ -1,6 +1,27 @@
 {
   "route": "lightgbm",
-  "algorithm_selected_by_user": true,
+  "input_kind": "processed_export",
+  "input": {
+    "source": "outputs\\data",
+    "input_kind": "processed_export",
+    "feature_count": 978,
+    "dtype": "float32",
+    "loaded_parts": [
+      "train",
+      "validation"
+    ],
+    "parts": {
+      "train": 21000,
+      "validation": 4500
+    },
+    "source_hashes": {
+      "processed_train.csv": "5a1af7e18ca237139a21cc5b1169079f2c59230ecc21d28f2bf2e56e0763e9a2",
+      "processed_validation.csv": "fd8c5cb5c7d60ef0c3a0cf9be926ba30feaee2b0a3781bf2dd5a11a15daa4a37",
+      "split.csv": "1e631a0f26711d5c4d16bea71b49cedc1483d542529952bfcaeb8da61b1b0b96"
+    },
+    "scaled": false,
+    "preprocessing": "frozen team export; no preprocessing is fitted or repeated by this loader"
+  },
   "environment": {
     "python": "3.13.17",
     "packages": {
@@ -13,6 +34,10 @@
   },
   "split": {
     "seed": 42,
+    "loaded_parts": [
+      "train",
+      "validation"
+    ],
     "parts": {
       "train": {
         "n_rows": 21000,
@@ -23,17 +48,13 @@
         "n_rows": 4500,
         "n_positive": 330,
         "positive_rate": 0.07333333333333333
-      },
-      "test": {
-        "n_rows": 4500,
-        "n_positive": 330,
-        "positive_rate": 0.07333333333333333
       }
     }
   },
   "test_evaluated": false,
-  "hyperparameters": "training-only stratified 3-fold AP/AUC shortlist; validation F1 compares shortlist with incumbent",
-  "threshold": "exact validation precision-recall breakpoints, F1 then recall then lower threshold",
-  "input_policy": "shared raw-frame Pipeline fitted within every training fold; strict pre-listing events",
-  "limitations": "validation used for final incumbent comparison and threshold selection; logistic export has different preprocessing"
+  "hyperparameters": "validation maximum F1, then ROC-AUC, then recall",
+  "threshold": "exact validation precision-recall breakpoints",
+  "preprocessing": "team frozen export; no second imputation, encoding or scaling",
+  "cross_validation": false,
+  "limitations": "validation used for parameter and threshold selection; frozen export not suitable for strictly isolated preprocessing CV"
 }
