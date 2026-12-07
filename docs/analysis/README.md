@@ -2,14 +2,14 @@
 
 每个候选模型一篇。**先定模型，再建文件**；算法没定之前这里保持为空。
 
-例外：`data.md` 由 1 号维护，写数据规模、缺失与不平衡、划分、特征方案与防泄漏论证（不是候选模型）。
+例外：`data.md` 由 1 号维护，写数据规模、缺失与不平衡、划分、特征方案与防泄漏论证（不是候选模型）；`robustness.md` 由 4 号维护，记录统一 1 号预处理下的数据规模与输入噪声两项拓展实验。
 
 候选二记录为 `lightgbm.md`，由 `python -m classification.experiments.lightgbm.run` 在运行后生成；
 只更新报告时使用 `--report-only`，可用 `--report <路径>` 指定位置。报告只读取 `outputs/lightgbm/`。
 
 ## 命名
 
-- 用算法名：`logistic.md`、`lightgbm.md`……
+- 用算法名：`logistic.md`、`lightgbm.md`；拓展实验用 `robustness.md`……
 - 若小组决定按方向组织，再统一改用 `direction-*.md`，并同步 `docs/README.md` 的索引。
 
 ## 每篇写什么

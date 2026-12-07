@@ -1,0 +1,85 @@
+{
+  "name": "lightgbm-optimized",
+  "variant": "optimized",
+  "stage": "validation",
+  "fit_parts": [
+    "train"
+  ],
+  "split_seed": 42,
+  "threshold": 0.25186206488242024,
+  "metrics": {
+    "threshold": 0.25186206488242024,
+    "accuracy": 0.8264444444444444,
+    "precision": 0.21635220125786164,
+    "recall": 0.5212121212121212,
+    "f1": 0.30577777777777776,
+    "roc_auc": 0.7489332170627134,
+    "tn": 3547,
+    "fp": 623,
+    "fn": 158,
+    "tp": 172,
+    "n_rows": 4500,
+    "n_positive": 330,
+    "predicted_positive_rate": 0.17666666666666667
+  },
+  "data": {
+    "route": "lightgbm",
+    "variant": "optimized",
+    "input_kind": "processed_export",
+    "input": {
+      "source": "outputs\\data",
+      "input_kind": "processed_export",
+      "feature_count": 978,
+      "dtype": "float32",
+      "loaded_parts": [
+        "train",
+        "validation",
+        "test"
+      ],
+      "parts": {
+        "train": 21000,
+        "validation": 4500,
+        "test": 4500
+      },
+      "source_hashes": {
+        "processed_train.csv": "5a1af7e18ca237139a21cc5b1169079f2c59230ecc21d28f2bf2e56e0763e9a2",
+        "processed_validation.csv": "fd8c5cb5c7d60ef0c3a0cf9be926ba30feaee2b0a3781bf2dd5a11a15daa4a37",
+        "processed_test.csv": "6229f7f9b1fd260ba5685aaa768394812f24f05db4af8b29e4d39e055c02f70b",
+        "split.csv": "1e631a0f26711d5c4d16bea71b49cedc1483d542529952bfcaeb8da61b1b0b96"
+      },
+      "scaled": false,
+      "preprocessing": "frozen team export; no preprocessing is fitted or repeated by this loader"
+    },
+    "design_columns": 978,
+    "events": [
+      "log",
+      "update"
+    ],
+    "parameters": {
+      "device_type": "cpu",
+      "n_jobs": 4,
+      "random_state": 42,
+      "verbosity": -1,
+      "deterministic": true,
+      "force_col_wise": true,
+      "subsample": 0.8,
+      "subsample_freq": 1,
+      "colsample_bytree": 0.8,
+      "reg_lambda": 5.0,
+      "n_estimators": 600,
+      "learning_rate": 0.03,
+      "num_leaves": 15,
+      "min_child_samples": 100,
+      "max_depth": 5,
+      "class_weight": null,
+      "scale_pos_weight": 3.0
+    },
+    "threshold_source": "D:\\Grade3\\ML\\Course\\Classification\\hw2-classication-review\\outputs\\lightgbm\\optimized\\metrics.json",
+    "preprocessing": {
+      "imputation_encoding_fit_parts": [
+        "train"
+      ],
+      "scaling": "none (CSR float32 adapter only)"
+    }
+  }
+}

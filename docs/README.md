@@ -5,11 +5,12 @@
 | 文件 | 放什么 | 谁写 | 状态 |
 | --- | --- | --- | --- |
 | `README.md`（本文） | 索引、写作要求、硬约定 | 0 号 | — |
-| `model-selection.md` | 候选清单、决策记录与剩余待定事项 | 0 号维护，全员填 | 逻辑回归与 LightGBM 已定，拓展待定 |
-| `team.md` | 四人分工、验收标准、里程碑、协作规则 | 0 号 | 初稿 |
+| `model-selection.md` | 候选清单、决策记录与剩余待定事项 | 0 号维护，全员填 | 逻辑回归、LightGBM 与拓展均已定 |
+| `team.md` | 四人分工、验收标准、里程碑、协作规则 | 0 号 | 已同步最新进度 |
 | `reuse.md` | 期中大作业可复用资产与不可复用的坑 | 0 号 | 已审计 |
-| `analysis/` | 每个候选一篇实验记录 + 1 号的数据说明 `data.md` | 各负责人 | `data.md`、`logistic.md`、`lightgbm.md` |
+| `analysis/` | 每个候选一篇实验记录 + `data.md` + `robustness.md` | 各负责人 | `data.md`、`logistic.md`、`lightgbm.md`、`robustness.md` |
 | `analysis/lightgbm.md` | LightGBM 四节记录与优化对照，由运行产物生成 | 3 号 | 使用团队冻结输入 |
+| `analysis/robustness.md` | 数据规模与输入噪声两项拓展实验记录（统一 1 号预处理） | 4 号 | 已完成 |
 | `agents/` | issue tracker、triage、domain 约定 | 0 号 | — |
 | `PPT/` | 汇报材料（可选） | 0 号 | 空 |
 | `机器学习-作业2-…pdf` | 课程作业要求原件 | — | — |
@@ -53,11 +54,9 @@ LightGBM 保留 `model.py + run.py`：模型构建与参数在前者，训练、
 运行结束自动更新 `analysis/lightgbm.md`；`--report-only` 仅读取现有结果，
 不加载数据或建模，`--report <路径>` 指定文档位置。
 
-`final --route lightgbm` 使用相同冻结导出和精确阈值策略，默认输出到
-`outputs/final/lightgbm/`，已有 summary 时拒绝覆盖。
-`robustness --route lightgbm` 使用冻结参数分析验证阈值敏感性，产物位于
-`outputs/robustness/lightgbm/`；未运行前不形成拓展结论。
-上述两个公共入口的非 LightGBM 路线均保留原有行为，本次不运行真实测试集。
+`final --route {logistic,lightgbm} --variant {baseline,optimized}` 统一使用公共 `load_processed(..., include_test=True)` 读取 1 号冻结导出，校对冻结参数与验证阈值，输出至 `outputs/final/<route>/<variant>/`，已有 `summary.json` 或 `test/metrics.json` 时拒绝覆盖。
+`robustness --experiment {size,noise,both}` 在统一 1 号预处理规则下完成数据规模（逐子集重拟合）与输入噪声（干净训练集拟合 + 验证扰动）拓展实验；`robustness --route lightgbm` 保留冻结参数的验证阈值敏感性诊断。
+注：统一预处理后已对独立测试集执行最终评估（结果见 `outputs/final/{logistic,lightgbm}/optimized/summary.json`）；该测试集在预处理统一前亦曾查看过旧结果，本轮仅因统一预处理与参数更新重新评估，未用测试分数反推调参。
 
 公共接口与候选二任务分别见 [#1](https://github.com/lilia712/hw2-classication/issues/1)、
 [#2](https://github.com/lilia712/hw2-classication/issues/2)。

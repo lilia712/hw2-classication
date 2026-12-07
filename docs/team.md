@@ -1,6 +1,6 @@
 # 四人分工
 
-本组 4 人：0 号兼任 4 号，因此仍是四人。**候选一为逻辑回归，候选二已选定 LightGBM，拓展方向待定**；
+本组 4 人：0 号兼任 4 号，因此仍是四人。**候选一为逻辑回归，候选二为 LightGBM，拓展方向为数据规模与输入噪声；两候选均已统一 1 号预处理并完成最终测试**；
 最新状态见 [模型层决策](model-selection.md)。
 
 | 角色 | 负责目录 / 文件 | 交付物 | 验收 |
@@ -8,18 +8,18 @@
 | **0 号**：仓库维护 + 整合 | `README.md`、`docs/`、`requirements.txt`、`src/classification/{experiment,reporting,runner}.py`、`src/tests/`、`experiments/final/` | 公共件、测试、最终评估、报告统稿 | 测试能跑；`final` 产出测试集指标；报告里每个数字都能在 `outputs/` 找到 |
 | **1 号**：数据与特征 | `src/classification/{data,features}.py`、`experiments/data/`、`docs/analysis/data.md`、`dataset_risk/README.md` | 数据审计、固定划分、预处理导出、数据说明 | `outputs/data/preprocessing_metadata.json` 可复现；新特征能说清是行内统计或在 Pipeline 内拟合 |
 | **2 号**：模型候选一（逻辑回归） | `experiments/logistic/`、`docs/analysis/logistic.md` | 已完成：baseline / optimized、选择网格、同族对照、分析四节 | `outputs/logistic/` 齐全；算法已登记；数字与 `metrics.json` 一致 |
-| **3 号**：模型候选二（LightGBM） | `experiments/lightgbm/`、`docs/analysis/lightgbm.md` | baseline、阈值控制、旧配置与优化版；训练集内 CV 和选型记录 | 与候选一家族不同；预处理在每折内拟合；只在验证集比较保留配置与阈值，数字与产物一致 |
-| **4 号**（0 号兼）：拓展 | `experiments/robustness/`、`docs/analysis/` 中的拓展篇 | 至少一个拓展方向的结论 | 有数字、有结论、能说明为什么 |
+| **3 号**：模型候选二（LightGBM） | `experiments/lightgbm/`、`docs/analysis/lightgbm.md` | 已完成：基于 1 号冻结导出的 baseline、threshold_only、optimized 对照与 11 配置验证选参 | 与候选一家族不同、输入一致；只在验证集选参与精确阈值，数字与产物一致 |
+| **4 号**（0 号兼）：拓展 | `experiments/robustness/`、`docs/analysis/robustness.md` | 已完成：统一 1 号预处理下的数据规模与输入噪声两项拓展实验 | 有数字、有图、有结论、逐子集重拟合无泄漏 |
 
 ## 里程碑
 
 | 节点 | 内容 | 谁 |
 | --- | --- | --- |
 | M1 | 数据与划分冻结（已完成），预处理导出已提交 | 1 号 |
-| M2 | 两候选已选定：逻辑回归、LightGBM；拓展待定 | 全员 |
-| M3 | 两候选 baseline 与优化对照均完成；LightGBM 验证通过，用户已授权按仓库流程提交 | 2、3 号 |
-| M4 | 拓展结论 + 参数冻结 | 4 号、0 号 |
-| M5 | `final` 跑一次 + 报告与 PPT | 0 号 |
+| M2 | 两候选与拓展方向均已选定：逻辑回归、LightGBM、数据规模与输入噪声 | 全员 |
+| M3 | 两候选基于 1 号冻结导出的 baseline 与优化对照均完成并提交 | 2、3 号 |
+| M4 | 统一预处理拓展实验完成 + 参数与阈值冻结 | 4 号、0 号 |
+| M5 | `final` 统一评估完成 + 报告与 PPT 统稿（待收尾） | 0 号 |
 
 ## 协作规则
 

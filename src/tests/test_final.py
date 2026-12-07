@@ -45,7 +45,7 @@ class FinalOutputTests(unittest.TestCase):
                                info={"input_kind": "processed_export", "source": "synthetic",
                                      "loaded_parts": list(parts), "feature_count": 1})
 
-    def test_lightgbm_default_output_and_selected_validation_threshold(self):
+    def test_both_routes_use_frozen_threshold_fresh_models_and_isolated_dirs(self):
         from classification import runner
         from classification.experiments.final import run
 
@@ -54,15 +54,18 @@ class FinalOutputTests(unittest.TestCase):
         prepared = self.synthetic_prepared()
         with tempfile.TemporaryDirectory() as directory, chdir(directory):
             summaries = {}
-            for route in ("lightgbm",):
+            for route, frozen_threshold in (("logistic", 0.15), ("lightgbm", 0.1234)):
                 with self.subTest(route=route):
-                    fitted, scored = [], []
+                    fitted, scored, built = [], [], []
 
                     class FakeEstimator:
                         classes_ = [0, 1]
 
+                        def __init__(self):
+                            built.append(self)
+
                         def fit(self, frame, target):
-                            fitted.append(set(frame["row_id"]))
+                            fitted.append((self, set(frame["row_id"])))
                             return self
 
                         def predict_proba(self, frame):
@@ -77,52 +80,58 @@ class FinalOutputTests(unittest.TestCase):
                             return np.column_stack([1 - scores, scores])
 
                     argv = ["classification.experiments.final.run", "--route", route,
+                            "--variant", "optimized",
                             "--processed-dir", "must-not-open-course-data"]
+                    frozen = (frozen_threshold, {"param": route}, f"synthetic/{route}/metrics.json")
                     with patch("sys.argv", argv), \
+                            patch.object(run, "_frozen_settings", return_value=frozen), \
                             patch.object(run, "_prepare", return_value=prepared), \
                             patch.object(run, "_build", side_effect=lambda *a, **k: FakeEstimator()), \
                             patch.object(runner, "plot_confusion"), \
-                            patch.object(run, "plot_confusion", create=True), \
                             redirect_stdout(io.StringIO()):
                         run.main()
 
-                    output = Path("outputs/final") / route
+                    output = Path("outputs/final") / route / "optimized"
                     summary_path = output / "summary.json"
                     summary = json.loads(summary_path.read_text(encoding="utf-8"))
                     metrics = json.loads((output / "validation/metrics.json").read_text(encoding="utf-8"))
                     predictions = pd.read_csv(output / "validation/predictions.csv",
                                               float_precision="round_trip")
-                    self.assertEqual(summary["threshold_from_validation"], 0.1234)
-                    self.assertEqual(metrics["threshold"], 0.1234)
+                    self.assertEqual(summary["threshold"], frozen_threshold)
+                    self.assertEqual(summary["threshold_from_validation"], frozen_threshold)
+                    self.assertEqual(metrics["threshold"], frozen_threshold)
                     np.testing.assert_array_equal(predictions["score"].to_numpy(), validation_scores)
                     np.testing.assert_array_equal(predictions["y_pred"].to_numpy(),
-                                                  (validation_scores >= 0.1234).astype(np.int8))
+                                                  (validation_scores >= frozen_threshold).astype(np.int8))
                     recomputed = classification_metrics(predictions["y_true"], predictions["score"],
-                                                        threshold=0.1234)
+                                                        threshold=frozen_threshold)
                     self.assertEqual(metrics["metrics"], recomputed)
                     self.assertEqual(summary["validation"], recomputed)
                     self.assertEqual(summary["validation_f1_at_threshold"], recomputed["f1"])
-                    self.assertEqual(fitted, [{101, 102, 103, 104},
-                                              {101, 102, 103, 104, 201, 202, 203, 204}])
+                    self.assertEqual(len(built), 2)
+                    self.assertIsNot(fitted[0][0], fitted[1][0])
+                    self.assertEqual([rows for _, rows in fitted],
+                                     [{101, 102, 103, 104},
+                                      {101, 102, 103, 104, 201, 202, 203, 204}])
                     self.assertEqual(scored, [{201, 202, 203, 204}, {301, 302, 303, 304}])
                     summaries[route] = summary_path.read_bytes()
 
             self.assertFalse(Path("outputs/final/summary.json").exists())
             for route, content in summaries.items():
-                self.assertEqual((Path("outputs/final") / route / "summary.json").read_bytes(), content)
+                self.assertEqual((Path("outputs/final") / route / "optimized" / "summary.json").read_bytes(), content)
 
-    def test_existing_lightgbm_results_are_rejected_before_loading_or_fitting(self):
+    def test_existing_results_are_rejected_before_loading_or_fitting(self):
         from classification.experiments.final import run
 
-        for route in ("lightgbm",):
+        for route in ("logistic", "lightgbm"):
             for artifact in ("summary.json", "test/metrics.json"):
                 with self.subTest(route=route, artifact=artifact), \
                         tempfile.TemporaryDirectory() as directory, chdir(directory):
-                    existing = Path("outputs/final") / route / artifact
+                    existing = Path("outputs/final") / route / "optimized" / artifact
                     existing.parent.mkdir(parents=True)
                     sentinel = b"existing final result must remain unchanged\n"
                     existing.write_bytes(sentinel)
-                    argv = ["classification.experiments.final.run", "--route", route]
+                    argv = ["classification.experiments.final.run", "--route", route, "--variant", "optimized"]
                     with patch("sys.argv", argv), \
                             patch.object(run, "_prepare", side_effect=AssertionError("loader called")) as loader, \
                             patch.object(run, "_build", side_effect=AssertionError("model built")) as builder, \
@@ -134,12 +143,21 @@ class FinalOutputTests(unittest.TestCase):
                     builder.assert_not_called()
                     self.assertEqual(existing.read_bytes(), sentinel)
 
-    def test_non_lightgbm_output_root_is_unchanged(self):
+    def test_baseline_variant_uses_fixed_half_threshold(self):
+        from classification.experiments.final.run import _frozen_settings
+
+        for route in ("logistic", "lightgbm"):
+            threshold, parameters, source = _frozen_settings(route, "baseline")
+            self.assertEqual(threshold, 0.5)
+            self.assertIsInstance(parameters, dict)
+            self.assertIn("0.5", source)
+
+    def test_output_directory_isolates_route_and_variant(self):
         from classification.experiments.final.run import _output_directory
 
         root = Path("outputs/final")
-        self.assertEqual(_output_directory(root, "lightgbm"), root / "lightgbm")
-        self.assertEqual(_output_directory(root, "logistic"), root)
+        self.assertEqual(_output_directory(root, "lightgbm", "optimized"), root / "lightgbm" / "optimized")
+        self.assertEqual(_output_directory(root, "logistic", "baseline"), root / "logistic" / "baseline")
 
 
 if __name__ == "__main__":

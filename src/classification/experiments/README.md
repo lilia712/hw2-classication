@@ -64,11 +64,20 @@ LightGBM 只转 CSR，不重复填补、独热或缩放；11 组配置只拟合�
 LightGBM 使用精确 PR 分数节点选择阈值。
 公共预测保留 17 位有效数字，逐位回读使用 `float_precision='round_trip'`。
 
-## LightGBM 拓展与最终评估
+## 4 号拓展与 0 号最终评估命令
 
-`python -m classification.experiments.robustness.run --route lightgbm` 使用冻结参数分析验证阈值敏感性，
-默认输出至 `outputs/robustness/lightgbm/`，未运行前没有拓展结论。
+在项目根目录使用已安装依赖的解释器运行：
 
-`python -m classification.experiments.final.run --route lightgbm` 使用同一冻结数据和精确阈值策略，
-仅此 LightGBM 分支请求 `include_test=True`，默认写入 `outputs/final/lightgbm/`，已有 summary 时拒绝覆盖。
-非 LightGBM 分支保留原行为；本次不运行真实测试集。
+```powershell
+$env:PYTHONPATH = 'src'
+python -m classification.experiments.robustness.run --experiment size
+python -m classification.experiments.robustness.run --experiment noise
+python -m classification.experiments.robustness.run --experiment both
+python -m classification.experiments.robustness.run --route lightgbm
+python -m classification.experiments.final.run --route logistic --variant optimized
+python -m classification.experiments.final.run --route lightgbm --variant optimized
+```
+
+- `robustness --experiment {size,noise,both}`：两模型共享统一 1 号预处理规则（样本量实验逐子集重拟合，噪声实验在干净训练集拟合后仅对验证扰动副本 `transform`），自动读取并校验 `outputs/<route>/optimized/metrics.json` 中的冻结参数与阈值，输出至 `outputs/robustness/`；说明见 [拓展分析](../../../docs/analysis/robustness.md)。
+- `robustness --route lightgbm`：保留候选二冻结参数的验证阈值敏感性诊断，输出至 `outputs/robustness/lightgbm/`。
+- `final --route {logistic,lightgbm} --variant {baseline,optimized}`：两条路线统一调用公共 `classification.data.load_processed(..., include_test=True)` 读取 1 号冻结导出，校对冻结参数与验证阈值，验证与测试两阶段分别新建模型，输出至 `outputs/final/<route>/<variant>/`，已有结果时拒绝覆盖。加 `--holdout` 可同时对 `processed_unlabelled.csv` 打分。
